@@ -332,6 +332,58 @@ it('creates a draft, browses a folder, adds a catalog item, reviews and submits 
   expect(sent.at(-1)).toEqual({ verb: 'submit', body: { version: 2 } });
 });
 
+it('shows the saved draft cover beside its product and keeps rows usable if an image fails', async () => {
+  const coverImageUrl = '/api/v1/media/catalog/11/cover.webp?signature=test';
+  const line = requestLine(
+    { catalogItemId: item.id, quantity: '1', specs: '' },
+    0,
+  );
+  const other = requestLine(
+    {
+      otherName: 'بند خاص',
+      nodeId: group.id,
+      unitId: unit.id,
+      quantity: '2',
+      specs: '',
+    },
+    1,
+  );
+  setup('/requests/10/review', {
+    initial: { ...initial, items: [{ ...line, coverImageUrl }, other] },
+    permissions: ['requests.view', 'requests.create'],
+  });
+
+  const rows = within(await screen.findByRole('region', { name: copy.items }));
+  const [productRow, otherRow] = rows.getAllByRole('listitem');
+  const image = within(productRow!).getByRole('img', { name: item.name });
+  expect(image.getAttribute('src')).toBe(coverImageUrl);
+  expect(within(otherRow!).queryByRole('img')).toBeNull();
+
+  fireEvent.error(image);
+  expect(within(productRow!).queryByRole('img')).toBeNull();
+  expect(
+    within(productRow!).getByLabelText(copy.quantityFor(item.name)),
+  ).toBeTruthy();
+});
+
+it('shows the project site, category and creator above the draft items', async () => {
+  setup('/requests/10/review');
+  await screen.findByRole('heading', { name: copy.reviewTitle });
+  const items = screen.getByRole('region', { name: copy.items });
+  for (const [label, name] of [
+    [copy.site, site.name],
+    [copy.category, category.name],
+    [copy.creator, creator.name],
+  ] as const) {
+    const term = screen.getByText(label, { selector: 'dt' });
+    const value = screen.getByText(name, { selector: 'dd bdi' });
+    expect(term.parentElement).toBe(value.closest('dd')?.parentElement);
+    expect(
+      value.compareDocumentPosition(items) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  }
+});
+
 it('offers to combine an identical material and sends a decimal sum', async () => {
   const { saved } = setup('/requests/10/add/node/2', {
     initial: {

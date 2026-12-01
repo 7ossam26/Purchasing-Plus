@@ -43,6 +43,7 @@ export type BasketLine = {
   specs: string;
   quantity: string;
   otherName: string | null;
+  coverImageUrl?: string | null;
 };
 export type DraftForm = {
   items: BasketLine[];

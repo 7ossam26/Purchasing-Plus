@@ -114,6 +114,7 @@ function ItemForm({
           item?.unit.name ??
           '',
         name: name.trim(),
+        coverImageUrl: item?.images?.find((image) => image.isCover)?.thumbUrl,
         otherName: item ? null : name.trim(),
         specs: specs.trim(),
         quantity: total,

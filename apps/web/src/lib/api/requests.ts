@@ -31,6 +31,7 @@ export type RequestLine = Omit<
   'supplierId' | 'lineTotal' | 'pricedQuantity'
 > & {
   isOther: boolean;
+  coverImageUrl?: string | null;
   supplierId?: number | null;
   supplierName?: string | null;
   lineTotal?: string | null;

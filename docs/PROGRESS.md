@@ -387,3 +387,9 @@ Each decision is pinned by a test in `fulfilment/migration.test.ts`. The spendin
 **Pre-existing issue seen, not changed.** When the API serves the built SPA under its production CSP (`style-src 'self'`), Chromium blocks the `<style>` element that Sonner injects for toast styles. It logs a CSP error per page load, so toasts would be unstyled in that setup. This change touches neither the toast component nor the CSP. It needs its own fix, for example importing Sonner's stylesheet as a file or allowing that style.
 
 **Verification.** `pnpm lint`, `pnpm typecheck` and `pnpm test` passed: all 45 files and 1,216 Vitest tests. The three new tests are the default-wording case in shared `settings.test.ts`, the former-default migration case in API `migration.test.ts`, and the Home stakeholder path in web `home.test.tsx`. Tests ran serially on the same throwaway PostgreSQL 18 cluster with Node 25.2.1. Coverage gates were not run.
+
+## P09 follow-up — Draft review context and product covers (2026-12-02)
+
+- The draft review page shows the site, category and request creator above the item list. Each line shows its catalog cover beside the product name, with a placeholder when the image is unavailable.
+- Request details and draft saves resolve the cover key from the saved line snapshot through the existing storage driver after the request scope check. The picker shows the cover during the first autosave. URLs are display-only. No workflow, migration or dependency changes were needed.
+- The request API and web suites passed all 41 tests. Lint passed, and all three workspace typechecks and the production web build passed with only the review changes in a separate worktree. The full working-tree Vitest run passed 1,223 tests and failed one existing data-import UI test. That test passed when rerun in the separate worktree. The working-tree typecheck also reports errors in the existing import changes.

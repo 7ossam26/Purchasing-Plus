@@ -218,6 +218,40 @@ function path(id: number, suffix = '') {
   return '/' + id + suffix;
 }
 
+it('returns the saved cover URL for draft review within the request site scope', async () => {
+  const item = await catalogItem('FIN-COVER');
+  const key = `catalog/${item.id}/ce5c8277-8554-48a9-8563-c91aa1035f64`;
+  const displayKey = key + '-display.webp';
+  await db.catalogItemImage.create({
+    data: {
+      itemId: item.id,
+      displayKey,
+      thumbKey: key + '-thumb.webp',
+      width: 800,
+      height: 600,
+      isCover: true,
+      sortOrder: 0,
+    },
+  });
+  const saved = await draft([catalogLine(item.id), catalogLine(), otherLine()]);
+  expect(saved.items[0].coverImageUrl).toMatch(
+    new RegExp(
+      `^/api/v1/media/${key}-display\\.webp\\?expires=\\d+&signature=[a-f0-9]{64}$`,
+    ),
+  );
+  const { body } = await send('get', path(saved.id), undefined, reader).expect(
+    200,
+  );
+  expect(body.items[0]).toMatchObject({
+    snapshot: { coverImageKey: displayKey },
+    coverImageUrl: expect.stringContaining('/api/v1/media/' + displayKey),
+  });
+  expect(body.items[1].coverImageUrl).toBeNull();
+  expect(body.items[2].coverImageUrl).toBeNull();
+  await send('get', path(saved.id), undefined, denied).expect(403);
+  await send('get', path(saved.id), undefined, otherSite).expect(404);
+});
+
 it('validates site, scope, category, units, line identity and quantity before autosave', async () => {
   await send('post', '/', { siteId: inactiveSite, categoryId }).expect(422);
   await send('post', '/', { siteId: secondSite, categoryId }).expect(404);

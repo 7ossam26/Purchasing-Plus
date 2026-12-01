@@ -115,10 +115,25 @@ export function RequestReviewPage() {
           {copy.tabs}
         </Link>
       </header>
+      <dl className="grid grid-cols-2 gap-3 rounded-panel border border-seam bg-paper p-3 sm:grid-cols-3 sm:p-4">
+        {[
+          [copy.site, request.site.name],
+          [copy.category, request.category.name],
+          [copy.creator, request.creator.name],
+        ].map(([label, name]) => (
+          <div key={label} className="min-w-0">
+            <dt className="text-small text-concrete">{label}</dt>
+            <dd className="wrap-anywhere font-semibold">
+              <bdi>{name}</bdi>
+            </dd>
+          </div>
+        ))}
+      </dl>
       <InlineError error={options.error} retry={() => void options.refetch()} />
       <fieldset disabled={submit.isPending} className="grid min-w-0 gap-3">
         <RequestFields
           form={draft.form}
+          showCovers
           units={options.data?.units ?? []}
           locked={request.urgencyLocked}
           onChange={draft.set}

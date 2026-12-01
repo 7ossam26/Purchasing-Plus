@@ -4,6 +4,7 @@ interface ErrorBody {
   error: string;
   message: string;
   fix?: string;
+  details?: unknown;
 }
 export class ApiError extends Error {
   constructor(
@@ -11,6 +12,7 @@ export class ApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly fix?: string,
+    public readonly details?: unknown,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -52,6 +54,7 @@ export async function apiResponse(
       payload?.error ?? 'HTTP_ERROR',
       payload?.message ?? ar.common.fallbackError,
       payload?.fix,
+      payload?.details,
     );
   }
   return response;

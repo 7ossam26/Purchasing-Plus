@@ -64,3 +64,51 @@ export interface DataPreview {
   update: number;
   errors: DataIssue[];
 }
+
+export const dataDraftInput = z.strictObject({
+  edits: z.array(
+    z.strictObject({
+      row: z.number().int().min(3).max(Number.MAX_SAFE_INTEGER),
+      column: z.string().min(1).max(32),
+      value: z.string().max(32767).refine((value) => !value.includes('\0')),
+    }),
+  ),
+  previewToken: z.string().min(1).max(512).optional(),
+});
+export type DataDraft = z.infer<typeof dataDraftInput>;
+export type DataEdit = DataDraft['edits'][number];
+
+export interface DataRepairRow {
+  row: number;
+  cells: Record<string, string>;
+  originalCells?: Record<string, string>;
+}
+
+export interface DataDraftPreview extends DataPreview {
+  totalRows: number;
+  errors: (DataIssue & { cell?: string; editable?: boolean })[];
+  repairRows: DataRepairRow[];
+  previewToken?: string;
+}
+
+export function dataWesternDigits(text: string) {
+  return text
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x6f0))
+    .replaceAll('٫', '.');
+}
+
+export function dataRequiredColumn(entity: DataEntity, key: string) {
+  switch (entity) {
+    case 'catalog-tree':
+      return key === 'path';
+    case 'catalog-items':
+      return ['name', 'path', 'unit'].includes(key);
+    case 'attributes':
+      return key === 'name' || key === 'type';
+    case 'suppliers':
+      return ['name', 'whatsappNumber', 'categories'].includes(key);
+    default:
+      return key === 'name';
+  }
+}

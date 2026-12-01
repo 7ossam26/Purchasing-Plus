@@ -16,7 +16,6 @@ import {
 import * as repo from './repo.js';
 import {
   activeCell,
-  checkDuplicate,
   joinNames,
   matchName,
   normalizedName,
@@ -125,13 +124,13 @@ export const catalogTree: Definition = {
   },
   prepare: async (ctx) => {
     const resolve = await pathResolver(ctx);
-    const seen = new Set<string | number>();
+    const seen = new Map<string | number, number>();
     return async (row) => {
       const isActive = row.active();
       const prefix = row.text('codePrefix');
       const path = resolve(row);
       if (!path) return;
-      checkDuplicate(seen, path.identity, row, 'path');
+      row.claim(seen, path.identity, 'path');
       if (path.groups.length && prefix)
         row.issue(
           'codePrefix',
@@ -146,6 +145,7 @@ export const catalogTree: Definition = {
         );
       return {
         kind: path.existing ? 'update' : 'create',
+        identity: [path.identity, path.existing?.updatedAt, path.category.updatedAt],
         run: async () => {
           const node = await path.ensure();
           if (prefix && node.codePrefix !== prefix)

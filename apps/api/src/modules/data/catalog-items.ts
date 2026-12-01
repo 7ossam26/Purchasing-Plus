@@ -1,6 +1,7 @@
 import {
   attributePairNumbers,
   createCatalogItem,
+  dataWesternDigits,
   editCatalogItemInEditor,
 } from '@purchasing-plus/shared';
 
@@ -69,7 +70,7 @@ function attributeValues(
               matchName(definition.options, text, ({ label }) => label)?.id ??
               0,
           )
-        : text;
+        : definition.type === 'NUMBER' ? dataWesternDigits(text) : text;
     if (value === undefined) continue;
     const input = { attributeId: definition.id, value };
     const priorValue = previous.get(definition.id);
@@ -143,12 +144,12 @@ export const catalogItems: Definition = {
     const unitMatch = await namedRows(repo.units)(tx);
     const attributeMatch = await namedRows(repo.attributes)(tx);
     const resolve = await pathResolver(ctx);
-    const seen = new Set<string | number>();
+    const seen = new Map<string | number, number>();
     return async (row) => {
       const code = row.text('code');
       const existing = code ? codes.get(code) : undefined;
       if (code) {
-        checkDuplicate(seen, code, row, 'code');
+        row.claim(seen, code, 'code');
         if (!existing)
           row.issue(
             'code',
@@ -174,6 +175,7 @@ export const catalogItems: Definition = {
       if (!fields || !path || !unit) return;
       return {
         kind: existing ? 'update' : 'create',
+        identity: [prior?.id, prior?.updatedAt, unit.id, path.identity, path.category.updatedAt, values],
         run: async () => {
           const node = await path.ensure();
           const input = {

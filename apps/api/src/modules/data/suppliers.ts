@@ -1,6 +1,8 @@
 import {
   createSupplier,
+  dataWesternDigits,
   editSupplier as editSupplierSchema,
+  normalizeEgyptianMobile,
 } from '@purchasing-plus/shared';
 
 import { AppError } from '../../middleware/errors.js';
@@ -13,7 +15,6 @@ import {
 import * as repo from './repo.js';
 import {
   activeCell,
-  checkDuplicate,
   joinNames,
   matchName,
   namedRows,
@@ -53,16 +54,19 @@ export const suppliers: Definition = {
     const categories = (await repo.nodes(ctx.tx)).filter(
       ({ parentId }) => parentId === null,
     );
-    const seenNames = new Set<string | number>();
-    const seenPhones = new Set<string | number>();
+    const seenNames = new Map<string | number, number>();
+    const seenPhones = new Map<string | number, number>();
     return async (row) => {
       const name = row.text('name');
-      const existing = row.check('name', () => match(name));
+      const whatsappNumber = dataWesternDigits(row.text('whatsappNumber'));
+      const normalized = normalizeEgyptianMobile(whatsappNumber);
+      const existing = row.check('name', () =>
+        match(name, (candidate) => normalized.ok && candidate.whatsappNumber === normalized.digits),
+      );
       if (name)
-        checkDuplicate(
+        row.claim(
           seenNames,
           existing?.id ?? normalizedName(name),
-          row,
           'name',
         );
       const categoryIds = splitNames(row.text('categories'), '،').flatMap(
@@ -81,13 +85,13 @@ export const suppliers: Definition = {
         },
       );
       const isActive = row.active();
-      const whatsappNumber = row.text('whatsappNumber');
-      try {
-        const phone = await validatePhone(ctx.tx, whatsappNumber, existing?.id);
-        checkDuplicate(seenPhones, phone, row, 'whatsappNumber');
-      } catch (error) {
-        if (!(error instanceof AppError)) throw error;
-        row.serviceError(error, 'whatsappNumber');
+      if (!normalized.ok || row.claim(seenPhones, normalized.digits, 'whatsappNumber')) {
+        try {
+          await validatePhone(ctx.tx, whatsappNumber, existing?.id);
+        } catch (error) {
+          if (!(error instanceof AppError)) throw error;
+          row.serviceError(error, 'whatsappNumber');
+        }
       }
       const input = row.parse(
         createSupplier,
@@ -104,6 +108,7 @@ export const suppliers: Definition = {
       if (!input) return;
       return {
         kind: existing ? 'update' : 'create',
+        identity: [existing?.id, existing?.updatedAt, categoryIds],
         run: () =>
           existing
             ? editSupplier(

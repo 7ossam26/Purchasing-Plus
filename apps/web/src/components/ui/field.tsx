@@ -65,14 +65,14 @@ export function Input({ className = '', ...props }: ComponentProps<'input'>) {
 }
 export function Textarea({
   className = '',
-  rows = 3,
+  rows,
   ...props
 }: ComponentProps<'textarea'>) {
   return (
     <textarea
       {...props}
-      rows={rows}
-      className={control + ' resize-y ' + className}
+      rows={rows ?? 3}
+      className={`${control} resize-y ${rows === undefined ? 'min-h-[calc(3lh+1.125rem)] [field-sizing:content]' : ''} ${className}`}
     />
   );
 }

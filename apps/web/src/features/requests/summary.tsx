@@ -287,12 +287,12 @@ export function ItemRows({
                   <bdi>{line.snapshot.name}</bdi>
                 </h2>
                 {line.specs && (
-                  <p className="wrap-anywhere text-small text-concrete">
+                  <p className="whitespace-pre-wrap wrap-anywhere text-small text-concrete">
                     <bdi>{line.specs}</bdi>
                   </p>
                 )}
               </div>
-              <span className="shrink-0 text-small font-bold">
+              <span className="max-w-[40%] shrink-0 wrap-anywhere text-small font-bold">
                 <bdi className="numeric">{formatNumber(line.quantity)}</bdi>{' '}
                 <bdi>{line.snapshot.unitName}</bdi>
               </span>

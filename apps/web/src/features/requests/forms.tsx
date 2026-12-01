@@ -214,7 +214,7 @@ export function RequestFields({
                         <bdi>{line.name}</bdi>
                       </h3>
                       {!expanded && line.specs && (
-                        <p className="wrap-anywhere text-small text-concrete">
+                        <p className="whitespace-pre-wrap wrap-anywhere text-small text-concrete">
                           <bdi>{line.specs}</bdi>
                         </p>
                       )}
@@ -240,7 +240,6 @@ export function RequestFields({
                       {(props) => (
                         <Textarea
                           {...props}
-                          rows={1}
                           maxLength={4000}
                           value={line.specs}
                           onChange={(event) =>

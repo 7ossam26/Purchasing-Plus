@@ -60,7 +60,7 @@ const item: CatalogItem = {
   id: 11,
   name: 'سلك نحاس',
   code: 'ELC-0011',
-  description: '',
+  description: 'سلك للاستخدام الداخلي\nراجع تعليمات التركيب قبل الاستخدام.',
   nodeId: 2,
   nodePath: [category, group],
   isActive: true,
@@ -301,9 +301,11 @@ it('creates a draft, browses a folder, adds a catalog item, reviews and submits 
     await screen.findByRole('button', { name: new RegExp(item.name) }),
   );
   const sheet = screen.getByRole('dialog', { name: item.name });
-  expect(within(sheet).getByLabelText<HTMLInputElement>(copy.specs).value).toBe(
-    'أبيض مط',
-  );
+  const description = within(sheet).getByText(/راجع تعليمات التركيب/);
+  expect(description.textContent).toBe(item.description);
+  expect(
+    within(sheet).getByLabelText<HTMLTextAreaElement>(copy.specs).value,
+  ).toBe('أبيض مط');
   fireEvent.change(within(sheet).getByLabelText(copy.quantity), {
     target: { value: '2.25' },
   });

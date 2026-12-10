@@ -6,7 +6,7 @@ import {
   urgencies,
   type Urgency,
 } from '@purchasing-plus/shared/lifecycle';
-import { Image, Minus, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Image, Minus, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '../../components/ui/button.js';
@@ -303,8 +303,14 @@ export function RequestFields({
             />
           )}
         </Field>
-        <details>
+        <details className="group/note">
           <summary className="flex min-h-target cursor-pointer items-center gap-2 font-semibold text-ppr-deep">
+            <ChevronDown
+              size={18}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className="shrink-0 transition-transform group-open/note:rotate-180"
+            />
             {form.note ? copy.note : copy.addNote}
           </summary>
           <Textarea

@@ -22,7 +22,7 @@ export function ChipSelect({
     <div
       aria-label={label}
       role="group"
-      className="chip-strip flex gap-2 overflow-x-auto p-1"
+      className="chip-strip flex min-w-0 gap-2 overflow-x-auto p-1"
     >
       {options.map((option) => {
         const selected = value.includes(option.value);
@@ -38,13 +38,18 @@ export function ChipSelect({
                   : [...value, option.value],
               )
             }
-            className="inline-flex min-h-target min-w-target shrink-0 items-center gap-1 rounded-full border border-concrete bg-paper px-3 text-small font-semibold text-ink transition-colors hover:bg-plaster aria-pressed:border-ppr aria-pressed:bg-ppr-wash aria-pressed:text-ppr-deep"
+            className="inline-flex min-h-target min-w-target max-w-full shrink-0 items-center gap-1 rounded-full border border-concrete bg-paper px-3 py-1 text-start text-small font-semibold text-ink transition-colors hover:bg-plaster aria-pressed:border-ppr aria-pressed:bg-ppr-wash aria-pressed:text-ppr-deep"
           >
             {selected && (
-              <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+              <Check
+                size={16}
+                strokeWidth={1.75}
+                className="shrink-0"
+                aria-hidden="true"
+              />
             )}
             {option.icon}
-            {option.label}
+            <span className="min-w-0 wrap-anywhere">{option.label}</span>
           </button>
         );
       })}

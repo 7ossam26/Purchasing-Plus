@@ -298,17 +298,17 @@ export function ItemRows({
                   <bdi>{line.snapshot.name}</bdi>
                 </h2>
                 {line.specs && (
-                  <p className="wrap-anywhere text-small text-concrete">
+                  <p className="whitespace-pre-wrap wrap-anywhere text-small text-concrete">
                     <bdi>{line.specs}</bdi>
                   </p>
                 )}
               </div>
-              {/* Quantity and unit read as one value, end-aligned in every row. */}
-              <span className="flex shrink-0 items-baseline gap-1 rounded-control bg-plaster px-2 py-0.5">
-                <bdi className="numeric text-subtitle font-bold">
+              {/* Quantity and unit read as one value, end-aligned in every row. Long units wrap. */}
+              <span className="flex max-w-[40%] shrink-0 flex-wrap items-baseline justify-end gap-x-1 rounded-control bg-plaster px-2 py-0.5">
+                <bdi className="numeric min-w-0 wrap-anywhere text-subtitle font-bold">
                   {formatNumber(line.quantity)}
                 </bdi>
-                <bdi className="text-small font-semibold">
+                <bdi className="min-w-0 wrap-anywhere text-small font-semibold">
                   {line.snapshot.unitName}
                 </bdi>
               </span>

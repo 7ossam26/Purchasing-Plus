@@ -433,3 +433,20 @@ Each decision is pinned by a test in `fulfilment/migration.test.ts`. The spendin
 **Verification.** Chromium at 360 px and 1280 px in both themes with the same seeded data for `eng`, `admin`, a superadmin named `superadmin` and `procurement.coordinator.new-cairo` (Arabic display name «م. عبد الرحمن محمد إبراهيم الشناوي»). At 360 px the row measured «طلب جديد» 16–147, toggle 155–199 (44 px), greeting 207–344, with no horizontal overflow (also none at 320 px, where «superadmin» breaks inside the word). Keyboard focus and hover were checked on the toggle and «طلب جديد».
 
 **Not committed.** The user asked not to commit this follow-up.
+
+## P09 follow-up — Draft review context and product covers (2026-12-02)
+
+- The draft review page shows the site, category and request creator above the item list. Each line shows its catalog cover beside the product name, with a placeholder when the image is unavailable.
+- Request details and draft saves resolve the cover key from the saved line snapshot through the existing storage driver after the request scope check. The picker shows the cover during the first autosave. URLs are display-only. No workflow, migration or dependency changes were needed.
+- The request API and web suites passed all 41 tests. Lint passed, and all three workspace typechecks and the production web build passed with only the review changes in a separate worktree. The full working-tree Vitest run passed 1,223 tests and failed one existing data-import UI test. That test passed when rerun in the separate worktree. The working-tree typecheck also reports errors in the existing import changes.
+
+## P09 follow-up — Readable long text across the web UI (2026-12-02)
+
+- Long text wraps in the shared UI, site choices, catalog folders, search results, recent items, report text columns and request rows. Descriptions and specifications keep their line breaks and the product picker now shows the catalog description. Default multiline fields grow with their content in browsers that support field sizing.
+- Catalog swatch names keep the specified two-line preview, with the full name available on opening the item. The account trigger uses the icon on all screen sizes and shows the full account name inside its menu. No API calls, data or dependencies were added.
+- Lint, typecheck and the production web build passed in the isolated worktree. All 37 targeted tests passed. Chromium at 360 and 1280 px verified long Arabic and mixed-direction text in the catalog, product picker, draft review and report table. The full Vitest run was stopped at the user's request.
+
+## Merge — UI polish branch with main (2026-12-10)
+
+- Merged `ui-polish-themes-logo` (themes, PLACES logo, green primary actions, greeting) with `main` (readable long text, draft review covers, data import repair). Conflicts in `choice.tsx`, `modal.tsx`, `forms.tsx`, `summary.tsx` and this file were resolved by keeping both sides. The item quantity block keeps its tinted style and now wraps long units within 40% of the row. The drawer keeps the `console` tokens.
+- Lint passed and 1,238 of 1,239 Vitest tests passed. The failing test (`pages/admin/data.test.tsx`, "previews the selected entity…") and the typecheck errors in `modules/data/files.ts` and `features/admin/data-transfer.tsx` also occur on `main` at `64749e1` without this merge. They were left unchanged and need a follow-up.

@@ -5,7 +5,6 @@ import { addUnit, editUnit } from '../units/service.js';
 import * as repo from './repo.js';
 import {
   activeCell,
-  checkDuplicate,
   namedRows,
   normalizedName,
   type Definition,
@@ -21,16 +20,17 @@ export const units: Definition = {
     })),
   prepare: async (ctx) => {
     const match = await namedRows(repo.units)(ctx.tx);
-    const seen = new Set<string | number>();
+    const seen = new Map<string | number, number>();
     return async (row) => {
       const name = row.text('name');
       const isActive = row.active();
       const input = row.parse(createUnit, { name });
       if (!input) return;
       const existing = match(name);
-      checkDuplicate(seen, existing?.id ?? normalizedName(name), row, 'name');
+      row.claim(seen, existing?.id ?? normalizedName(name), 'name');
       return {
         kind: existing ? 'update' : 'create',
+        identity: [existing?.id, existing?.updatedAt],
         run: async () => {
           const unit = existing ?? (await addUnit(ctx, input.name));
           if (isActive !== undefined && isActive !== unit.isActive)

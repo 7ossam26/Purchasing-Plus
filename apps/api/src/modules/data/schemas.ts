@@ -1,4 +1,4 @@
-import { normalizeArabic, type DataIssue } from '@purchasing-plus/shared';
+import { dataWesternDigits, formatNumber, normalizeArabic, type DataIssue } from '@purchasing-plus/shared';
 import { dataUi } from '@purchasing-plus/shared/i18n/ar';
 import type { ZodType } from 'zod';
 
@@ -10,6 +10,7 @@ import type { Cells, FileRow } from './files.js';
 
 export type Change = {
   kind: 'create' | 'update';
+  identity: unknown[];
   run: () => Promise<unknown>;
 };
 export interface Definition {
@@ -21,6 +22,9 @@ export interface Definition {
 }
 
 export class Row {
+  private readonly missing = new Set<string>();
+  private readonly claims: { seen: Map<string | number, number>; key: string | number }[] = [];
+
   constructor(
     private readonly fileRow: FileRow,
     private readonly errors: DataIssue[],
@@ -34,12 +38,30 @@ export class Row {
   issue(
     column: string,
     message: string,
-    fix = 'راجع القيمة في النموذج وعدّلها.',
+    fix = dataUi.invalidValueFix,
   ) {
+    if (this.missing.has(column)) return;
     this.errors.push({ row: this.number, column, message, fix });
   }
+  require(column: string) {
+    if (this.text(column)) return;
+    this.issue(column, dataUi.requiredValue, dataUi.requiredFix);
+    this.missing.add(column);
+  }
+  claim(seen: Map<string | number, number>, key: string | number, column: string) {
+    const previous = seen.get(key);
+    if (previous !== undefined) {
+      this.issue(column, dataUi.duplicateRow(formatNumber(previous)), dataUi.duplicateFix);
+      return false;
+    }
+    this.claims.push({ seen, key });
+    return true;
+  }
+  recordClaims() {
+    for (const { seen, key } of this.claims) seen.set(key, this.number);
+  }
   active() {
-    const text = this.text('active').toLowerCase();
+    const text = dataWesternDigits(this.text('active')).toLowerCase();
     if (!text) return undefined;
     if ([dataUi.yes, 'true', '1'].includes(text)) return true;
     if ([dataUi.no, 'false', '0'].includes(text)) return false;
@@ -54,10 +76,18 @@ export class Row {
   ) {
     const parsed = schema.safeParse(input);
     if (parsed.success) return parsed.data;
-    for (const key of new Set(
-      parsed.error.issues.map(({ path }) => String(path[0] ?? fallback)),
-    )) {
-      this.issue(columns[key] ?? key, 'القيمة غير صالحة.');
+    const reported = new Set<string>();
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] ?? fallback);
+      const column = columns[key] ?? key;
+      if (reported.has(column)) continue;
+      reported.add(column);
+      this.issue(
+        column,
+        issue.code === 'too_big' && issue.origin === 'string'
+          ? dataUi.valueTooLong(formatNumber(Number(issue.maximum)))
+          : dataUi.invalidValue,
+      );
     }
     return undefined;
   }
@@ -121,10 +151,14 @@ export function namedRows<T extends { id: number; name: string }>(
     }
     const byNormalized = index(normalizedName);
     const byExact = index((name) => name);
-    return (value: string) =>
-      uniqueMatch(
-        byExact.get(value) ?? byNormalized.get(normalizedName(value)) ?? [],
-      );
+    return (value: string, distinguish?: (candidate: T) => boolean) => {
+      const candidates = byExact.get(value) ?? byNormalized.get(normalizedName(value)) ?? [];
+      if (distinguish && candidates.length > 1) {
+        const distinguished = candidates.filter(distinguish);
+        if (distinguished.length) return uniqueMatch(distinguished);
+      }
+      return uniqueMatch(candidates);
+    };
   };
 }
 
@@ -135,7 +169,7 @@ export function checkDuplicate(
   column: string,
 ) {
   if (seen.has(key)) {
-    row.issue(column, 'القيمة مكررة في الملف.', 'اكتب القيمة مرة واحدة بس.');
+    row.issue(column, dataUi.duplicateValue, dataUi.duplicateFix);
     return true;
   }
   seen.add(key);

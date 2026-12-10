@@ -82,16 +82,13 @@ export function AccountMenu() {
   return (
     <>
       <Button
+        iconOnly
         variant="ghost"
         onClick={() => setPanel('menu')}
         aria-haspopup="dialog"
         aria-label={ar.auth.userMenu}
-        className="max-md:px-2"
       >
         <UserRound size={24} strokeWidth={1.75} aria-hidden="true" />
-        <span className="hidden max-w-40 truncate md:inline">
-          <bdi>{profile.user.name}</bdi>
-        </span>
       </Button>
       <Modal
         open={panel !== null}

@@ -1,9 +1,14 @@
+import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 
 import {
   dataColumnLabel,
   dataColumns,
+  dataDraftInput,
+  dataEntity,
+  dataRequiredColumn,
   maxDataFileBytes,
+  type DataDraft,
   type DataEntity,
   type DataIssue,
 } from '@purchasing-plus/shared';
@@ -15,28 +20,46 @@ import type { Request, Response } from 'express';
 import { AppError } from '../../middleware/errors.js';
 
 export type Cells = Record<string, string | boolean>;
-export type FileRow = { number: number; cells: Record<string, string> };
-export type DataFile = { rows: FileRow[]; errors: DataIssue[] };
+export type FileRow = {
+  number: number;
+  cells: Record<string, string>;
+  originalCells?: Record<string, string>;
+};
+type FileIssue = DataIssue & { cell?: string; editable?: boolean };
+export type DataFile = {
+  rows: FileRow[];
+  errors: FileIssue[];
+  columns: Map<string, string>;
+  draft?: DataDraft;
+  fingerprint: string;
+};
 export const excelMime =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-const badUpload = () =>
+const badUpload = (
+  message = dataUi.fileIssues.upload,
+  fix = dataUi.fileIssues.useTemplate,
+) =>
   new AppError(
     422,
     'INVALID_DATA_FILE',
-    'ارفع ملف Excel أو CSV واحد.',
-    'استخدم نموذج Excel أو احفظ الملف بصيغة CSV بترميز UTF-8.',
+    message,
+    fix,
   );
 const tooLarge = () =>
   new AppError(
     422,
     'DATA_FILE_TOO_LARGE',
-    'الملف أكبر من 10 ميجابايت.',
-    'قسّم الصفوف على أكتر من ملف.',
+    dataUi.fileIssues.tooLarge,
+    dataUi.fileIssues.split,
   );
 
 export async function uploadData(req: Request, entity: DataEntity) {
-  const upload = await new Promise<{ filename: string; bytes: Buffer }>(
+  const upload = await new Promise<{
+    filename: string;
+    bytes: Buffer;
+    draft?: DataDraft;
+  }>(
     (resolve, reject) => {
       let parser: ReturnType<typeof Busboy>;
       try {
@@ -44,8 +67,9 @@ export async function uploadData(req: Request, entity: DataEntity) {
           headers: req.headers,
           limits: {
             files: 1,
-            fields: 0,
-            parts: 2,
+            fields: 1,
+            parts: 3,
+            fieldSize: maxDataFileBytes + 1,
             fileSize: maxDataFileBytes + 1,
           },
         });
@@ -55,6 +79,7 @@ export async function uploadData(req: Request, entity: DataEntity) {
       }
       const chunks: Buffer[] = [];
       let filename = '';
+      let draft: DataDraft | undefined;
       let error: AppError | undefined;
       parser.on('file', (field, stream, info) => {
         if (field === 'file') filename = info.filename ?? '';
@@ -66,6 +91,17 @@ export async function uploadData(req: Request, entity: DataEntity) {
         });
         stream.on('error', () => reject(badUpload()));
       });
+      parser.on('field', (field, value, info) => {
+        if (field !== 'draft' || draft || info.valueTruncated || Buffer.byteLength(value) > maxDataFileBytes) {
+          error ??= badUpload(dataUi.fileIssues.invalidDraft);
+          return;
+        }
+        try {
+          draft = dataDraftInput.parse(JSON.parse(value));
+        } catch {
+          error ??= badUpload(dataUi.fileIssues.invalidDraft);
+        }
+      });
       for (const event of ['filesLimit', 'fieldsLimit', 'partsLimit'] as const)
         parser.on(event, () => {
           error ??= badUpload();
@@ -76,17 +112,31 @@ export async function uploadData(req: Request, entity: DataEntity) {
       parser.on('close', () => {
         req.off('aborted', aborted);
         if (error || !filename) reject(error ?? badUpload());
-        else resolve({ filename, bytes: Buffer.concat(chunks) });
+        else resolve({ filename, bytes: Buffer.concat(chunks), draft });
       });
       req.pipe(parser);
     },
   );
-  const { bytes, filename } = upload;
+  const { bytes, filename, draft } = upload;
   if (bytes.length > maxDataFileBytes) throw tooLarge();
-  return readData(entity, filename, bytes);
+  const format = /\.(xlsx|csv)$/i.exec(filename)?.[1]?.toLowerCase();
+  if (format !== 'xlsx' && format !== 'csv') throw badUpload();
+  const file = await readData(entity, format, bytes);
+  if (draft) applyEdits(file, draft);
+  const edits = draft?.edits.toSorted(
+    (a, b) => a.row - b.row || a.column.localeCompare(b.column),
+  ) ?? [];
+  return {
+    ...file,
+    draft,
+    fingerprint: createHash('sha256')
+      .update(JSON.stringify([format, createHash('sha256').update(bytes).digest('hex'), edits]))
+      .digest('hex'),
+  };
 }
 
 function cellText(cell: ExcelJS.Cell): string | undefined {
+  if (cell.isMerged) return undefined;
   const value = cell.value;
   if (value == null) return '';
   if (
@@ -105,56 +155,86 @@ function cellText(cell: ExcelJS.Cell): string | undefined {
 
 async function readData(
   entity: DataEntity,
-  filename: string,
+  format: 'xlsx' | 'csv',
   bytes: Buffer,
-): Promise<DataFile> {
+): Promise<Pick<DataFile, 'rows' | 'errors' | 'columns'>> {
   const book = new ExcelJS.Workbook();
-  let sheet: ExcelJS.Worksheet | undefined;
-  try {
-    if (
-      /\.xlsx$/i.test(filename) &&
-      bytes.subarray(0, 4).equals(Buffer.from([80, 75, 3, 4]))
-    ) {
+  let sheet: ExcelJS.Worksheet;
+  if (!bytes.length) throw badUpload(dataUi.fileIssues.empty);
+  if (format === 'xlsx') {
+    try {
       await book.xlsx.load(new Uint8Array(bytes).buffer);
-      if (book.worksheets.length === 1) sheet = book.worksheets[0];
-    } else if (/\.csv$/i.test(filename)) {
-      const csv = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-      if (!csv.includes('\0'))
-        sheet = await book.csv.read(Readable.from([csv]), {
-          map: (cell: string) => cell,
-        });
+    } catch {
+      throw badUpload(dataUi.fileIssues.workbook);
     }
-  } catch {
-    throw badUpload();
+    if (book.worksheets.length !== 1)
+      throw badUpload(dataUi.fileIssues.worksheets, dataUi.fileIssues.oneSheet);
+    sheet = book.worksheets[0]!;
+  } else {
+    let csv: string;
+    try {
+      csv = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      throw badUpload(dataUi.fileIssues.encoding, dataUi.fileIssues.utf8);
+    }
+    if (csv.includes('\0'))
+      throw badUpload(dataUi.fileIssues.encoding, dataUi.fileIssues.utf8);
+    const machineHeader = csv.split(/\r\n|\n|\r/, 2)[1] ?? '';
+    const delimiter = machineHeader.includes(';') && !machineHeader.includes(',') ? ';' : ',';
+    try {
+      sheet = await book.csv.read(Readable.from([csv]), {
+        map: (cell: string) => cell,
+        parserOptions: { delimiter },
+      });
+    } catch {
+      throw badUpload(dataUi.fileIssues.csv, dataUi.fileIssues.useTemplate);
+    }
   }
-  if (!sheet) throw badUpload();
   const keys = dataColumns[entity];
-  const columns = new Map<number, string>();
-  const errors: DataIssue[] = [];
+  const keysByIndex = new Map<number, string>();
+  const columns = new Map<string, string>();
+  const errors: FileIssue[] = [];
   const rows: FileRow[] = [];
-  const header = (row: number, column: string) =>
-    errors.push({
-      row,
-      column,
-      message: 'عناوين الأعمدة مختلفة عن النموذج.',
-      fix: 'نزّل النموذج وانسخ البيانات تحت أول صفين.',
-    });
+  const header = (row: number, column: string, message: string, cell?: string) =>
+    errors.push({ row, column, message, fix: dataUi.fileIssues.headingsFix, cell });
+  const labelRow = sheet.getRow(1);
   const keyRow = sheet.getRow(2);
-  for (let col = 1; col <= keyRow.cellCount; col++) {
-    const cell = cellText(keyRow.getCell(col));
-    if (cell === '') continue;
-    if (!cell || !keys.includes(cell) || [...columns.values()].includes(cell)) {
-      header(2, keyRow.getCell(col).address.replace(/\d+$/, ''));
+  const uploadedKeys: string[] = [];
+  for (let col = 1; col <= Math.max(keyRow.cellCount, labelRow.cellCount); col++) {
+    const keyCell = keyRow.getCell(col);
+    const key = cellText(keyCell);
+    const labelCell = labelRow.getCell(col);
+    const label = cellText(labelCell);
+    const letter = keyCell.address.replace(/\d+$/, '');
+    if (key) uploadedKeys.push(key);
+    if (key === '' && label === '') continue;
+    if (!key || !keys.includes(key)) {
+      header(2, letter, dataUi.fileIssues.unknownHeading, keyCell.address);
       continue;
     }
-    columns.set(col, cell);
-    if (cellText(sheet.getRow(1).getCell(col)) !== dataColumnLabel(cell))
-      header(1, cell);
+    if (columns.has(key)) {
+      header(2, key, dataUi.fileIssues.duplicateHeading, keyCell.address);
+      continue;
+    }
+    keysByIndex.set(col, key);
+    columns.set(key, letter);
+    if (label !== dataColumnLabel(key))
+      header(1, key, dataUi.fileIssues.invalidHeading, labelCell.address);
   }
+  const otherEntity = dataEntity.options.find((candidate) =>
+    candidate !== entity &&
+    dataColumns[candidate].length === uploadedKeys.length &&
+    dataColumns[candidate].every((key) => uploadedKeys.includes(key)),
+  );
+  if (otherEntity)
+    throw badUpload(
+      dataUi.fileIssues.wrongEntity(dataUi.entities[otherEntity], dataUi.entities[entity]),
+      dataUi.fileIssues.headingsFix,
+    );
   for (const key of keys) {
-    if (![...columns.values()].includes(key)) header(2, key);
+    if (!columns.has(key)) header(2, key, dataUi.fileIssues.missingHeading);
   }
-  if (errors.length) return { rows, errors };
+  if (errors.length) return { rows, errors, columns };
   sheet.eachRow((row, number) => {
     if (number <= 2) return;
     const cells: FileRow['cells'] = {};
@@ -163,7 +243,7 @@ async function readData(
       const value = cellText(cell);
       if (value === '') return;
       hasData = true;
-      const key = columns.get(col);
+      const key = keysByIndex.get(col);
       if (key && value !== undefined && !value.includes('\0'))
         cells[key] = value;
       else
@@ -171,19 +251,45 @@ async function readData(
           row: number,
           column: key ?? cell.address.replace(/\d+$/, ''),
           message: key
-            ? 'نوع الخلية غير مدعوم.'
-            : 'العمود مش موجود في النموذج.',
+            ? dataUi.fileIssues.unsupportedCell
+            : dataUi.fileIssues.extraCell,
           fix: key
-            ? 'اكتب القيمة مباشرة في الخلية.'
-            : 'انقل القيمة لعمود من النموذج.',
+            ? dataUi.fileIssues.plainValue
+            : dataUi.fileIssues.moveValue,
+          cell: cell.address,
+          editable: !!key,
         });
     });
     if (hasData) rows.push({ number, cells });
   });
-  return { rows, errors };
+  return { rows, errors, columns };
 }
 
-export async function makeWorkbook(entity: DataEntity, rows: Cells[]) {
+function applyEdits(
+  file: Pick<DataFile, 'rows' | 'errors' | 'columns'>,
+  draft: DataDraft,
+) {
+  const rows = new Map(file.rows.map((row) => [row.number, row]));
+  const edited = new Set<string>();
+  for (const { row, column, value } of draft.edits) {
+    const target = rows.get(row);
+    const key = `${row}:${column}`;
+    if (!target || !file.columns.has(column) || edited.has(key))
+      throw badUpload(dataUi.fileIssues.invalidDraft, dataUi.recheck);
+    edited.add(key);
+    target.originalCells ??= { ...target.cells };
+    target.cells[column] = value.trim();
+  }
+  file.errors = file.errors.filter(
+    ({ row, column, editable }) => !editable || !edited.has(`${row}:${column}`),
+  );
+}
+
+export async function makeWorkbook(
+  entity: DataEntity,
+  rows: Cells[],
+  kind: 'export' | 'template-example' | 'template-blank' = 'export',
+) {
   const book = new ExcelJS.Workbook();
   const sheet = book.addWorksheet(dataUi.entities[entity], {
     views: [{ rightToLeft: true, state: 'frozen', ySplit: 2 }],
@@ -196,6 +302,31 @@ export async function makeWorkbook(entity: DataEntity, rows: Cells[]) {
   sheet.addRow(keys.map(dataColumnLabel)).font = { bold: true };
   sheet.addRow([...keys]);
   for (const row of rows) sheet.addRow(keys.map((key) => row[key] ?? ''));
+  if (kind !== 'export') {
+    for (const [i, key] of keys.entries()) {
+      const heading = sheet.getCell(1, i + 1);
+      if (dataRequiredColumn(entity, key)) {
+        heading.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE7F1EC' } };
+        heading.note = dataUi.required;
+      }
+      const choices =
+        key === 'active' ? [dataUi.yes, dataUi.no]
+          : key === 'type' ? [dataUi.text, dataUi.number, dataUi.select]
+            : undefined;
+      if (choices) {
+        const column = heading.address.replace(/\d+$/, '');
+        sheet.dataValidations.add(`${column}3:${column}1000`, {
+          type: 'list',
+          allowBlank: true,
+          formulae: [`"${choices.join(',')}"`],
+        });
+      }
+    }
+    if (kind === 'template-example') {
+      sheet.getRow(3).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F2EE' } };
+      sheet.getCell(3, 1).note = dataUi.templateExampleHint;
+    }
+  }
   return Buffer.from(await book.xlsx.writeBuffer());
 }
 

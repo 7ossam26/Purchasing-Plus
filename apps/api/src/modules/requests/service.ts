@@ -27,6 +27,7 @@ import {
 import { purchasingKeys } from '@purchasing-plus/shared/permissions';
 import type { z } from 'zod';
 
+import type { StorageDriver } from '../../lib/storage.js';
 import {
   allowed,
   assertSiteInScope,
@@ -417,10 +418,23 @@ export function convert(
 }
 
 export async function getRequest(ctx: Context, id: number) {
-  return toRequestDto(
+  const request = toRequestDto(
     await repo.loadRequestInScope(ctx.tx, id, ctx.viewer),
     ctx.viewer,
   );
+  if (request.status !== 'DRAFT') return request;
+
+  const storage: StorageDriver = ctx.req.app.locals.storage;
+  const items = await Promise.all(
+    request.items.map(async (item) => ({
+      ...item,
+      // A cover is optional, including for older drafts with unusable keys.
+      coverImageUrl: item.snapshot.coverImageKey
+        ? await storage.url(item.snapshot.coverImageKey).catch(() => null)
+        : null,
+    })),
+  );
+  return { ...request, items };
 }
 
 export async function options({ tx, viewer, req }: Context) {

@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
-import type { DataEntity, DataPreview } from '@purchasing-plus/shared';
+import { dataColumns, dataRequiredColumn, type DataDraftPreview, type DataEntity, type DataPreview } from '@purchasing-plus/shared';
+import { dataUi } from '@purchasing-plus/shared/i18n/ar';
 
 import { AppError } from '../../middleware/errors.js';
 import type { Context } from '../access/endpoint.js';
@@ -8,6 +9,7 @@ import { attributes } from './attributes.js';
 import { catalogItems } from './catalog-items.js';
 import { catalogTree } from './catalog-tree.js';
 import { makeWorkbook, type DataFile } from './files.js';
+import { planHash, previewTokens, stalePreview } from './preview-token.js';
 import * as repo from './repo.js';
 import { Row, type Definition } from './schemas.js';
 import { sites } from './sites.js';
@@ -23,8 +25,12 @@ const definitions: Record<DataEntity, Definition> = {
   suppliers,
 };
 
-export function template(entity: DataEntity) {
-  return makeWorkbook(entity, [definitions[entity].example]);
+export function template(entity: DataEntity, blank = false) {
+  return makeWorkbook(
+    entity,
+    blank ? [] : [definitions[entity].example],
+    blank ? 'template-blank' : 'template-example',
+  );
 }
 
 export async function exportData(ctx: Context, entity: DataEntity) {
@@ -46,11 +52,9 @@ function reportRowError(row: Row, definition: Definition, error: unknown) {
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === 'P2002'
   ) {
-    const target = String(
-      error.meta?.target ?? error.meta?.driverAdapterError ?? '',
-    );
+    const target = JSON.stringify(error.meta ?? {});
     const column =
-      target.includes('codePrefix') || definition === catalogTree
+      target.includes('codePrefix')
         ? 'codePrefix'
         : definition.mainColumn;
     row.issue(
@@ -63,20 +67,54 @@ function reportRowError(row: Row, definition: Definition, error: unknown) {
   throw error;
 }
 
+function detailedPreview(file: DataFile, result: DataPreview): DataDraftPreview {
+  const affected = new Set<number>();
+  const errors = result.errors.map((issue, index) => {
+    const source = file.errors[index] === issue ? file.errors[index] : undefined;
+    const letter = file.columns.get(issue.column);
+    const editable = issue.row > 2 && !!letter && source?.editable !== false;
+    if (editable) affected.add(issue.row);
+    return {
+      ...issue,
+      cell: source?.cell ?? (letter ? `${letter}${issue.row}` : undefined),
+      editable,
+    };
+  });
+  return {
+    ...result,
+    totalRows: file.rows.length,
+    errors,
+    repairRows: file.rows
+      .filter(({ number, originalCells }) => affected.has(number) || originalCells)
+      .map(({ number, cells, originalCells }) => ({ row: number, cells, originalCells })),
+  };
+}
+
 export async function importData(
   ctx: Context,
   entity: DataEntity,
   file: DataFile,
   commit: boolean,
-): Promise<DataPreview> {
+): Promise<DataPreview | DataDraftPreview> {
   const { tx } = ctx;
   const definition = definitions[entity];
+  const tokens = file.draft && previewTokens(ctx, entity, file.fingerprint);
+  const confirmed = commit ? tokens?.read(file.draft?.previewToken) : undefined;
+  if (confirmed) {
+    const saved = await repo.importReceipt(tx, ctx.viewer.userId, entity, confirmed.id);
+    const counts = saved?.newValue;
+    if (counts && typeof counts === 'object' && !Array.isArray(counts) &&
+        typeof counts.create === 'number' && typeof counts.update === 'number')
+      return { create: counts.create, update: counts.update, errors: [] };
+    if (confirmed.expired) throw stalePreview();
+  }
   const result: DataPreview = {
     create: 0,
     update: 0,
     errors: [...file.errors],
   };
   const invalidRows = new Set(file.errors.map(({ row }) => row));
+  const plan: unknown[] = [];
   // Exercise the regular services against the same database constraints during preview.
   // Row savepoints let validation continue after a rejected row (including a SQL constraint).
   if (!commit) await repo.startPreview(tx);
@@ -84,9 +122,11 @@ export async function importData(
     ...ctx,
     audit: async () => undefined,
   });
+  const required = dataColumns[entity].filter((key) => dataRequiredColumn(entity, key));
   for (const fileRow of file.rows) {
     const row = new Row(fileRow, result.errors);
     const before = result.errors.length;
+    for (const column of required) row.require(column);
     let change;
     try {
       change = await prepare(row);
@@ -102,6 +142,8 @@ export async function importData(
     await repo.startRow(tx);
     try {
       await change.run();
+      row.recordClaims();
+      if (tokens) plan.push([row.number, change.kind, change.identity]);
       result[change.kind]++;
     } catch (error) {
       await repo.rewindRow(tx);
@@ -109,19 +151,31 @@ export async function importData(
     }
     await repo.finishRow(tx);
   }
-  result.errors.sort((a, b) => a.row - b.row);
+  const detailed = file.draft ? detailedPreview(file, result) : undefined;
+  if (detailed) detailed.errors.sort((a, b) => a.row - b.row);
+  result.errors = result.errors
+    .map(({ row, column, message, fix }) => ({ row, column, message, fix }))
+    .sort((a, b) => a.row - b.row);
   if (!commit) await repo.rewindPreview(tx);
   else if (result.errors.length)
     throw new AppError(
       422,
       'DATA_IMPORT_INVALID',
-      'الملف فيه أخطاء تمنع الاستيراد.',
-      'اعمل معاينة للملف، وصلّح الأخطاء، وحاول تاني.',
+      dataUi.commitInvalid,
+      dataUi.recheck,
+      detailed,
     );
+  else if (confirmed && confirmed.plan !== planHash(plan)) throw stalePreview();
   else if (result.create || result.update)
     await ctx.audit('data.import', entity, null, null, {
       create: result.create,
       update: result.update,
+      ...(confirmed && { importId: confirmed.id }),
     });
+  if (detailed && !commit) {
+    if (!detailed.errors.length && plan.length)
+      detailed.previewToken = tokens?.issue(planHash(plan));
+    return detailed;
+  }
   return result;
 }

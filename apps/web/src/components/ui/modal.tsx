@@ -145,15 +145,16 @@ function Dialog({
             data-dialog-title
             tabIndex={-1}
             id={titleId}
-            className="flex items-center gap-2 text-section"
+            className="flex min-w-0 items-center gap-2 text-section"
           >
-            {icon}
-            {title}
+            {icon && <span className="shrink-0">{icon}</span>}
+            <span className="min-w-0 wrap-anywhere">{title}</span>
           </h2>
           {dismissible && (
             <Button
               variant="ghost"
               iconOnly
+              className="shrink-0"
               aria-label={ar.common.close}
               onClick={closeTop}
             >
@@ -161,11 +162,11 @@ function Dialog({
             </Button>
           )}
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
           {description && (
             <p
               id={descriptionId}
-              className={`mb-4 ${drawer ? 'text-console-fg/80' : 'text-concrete'}`}
+              className={`mb-4 whitespace-pre-wrap ${drawer ? 'text-console-fg/80' : 'text-concrete'}`}
             >
               {description}
             </p>

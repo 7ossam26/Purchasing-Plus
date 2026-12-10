@@ -64,7 +64,7 @@ function RecentItems({
               <span className="w-10 shrink-0">
                 <SampleCover item={item} />
               </span>
-              <bdi className="line-clamp-2 break-words text-small font-semibold">
+              <bdi className="min-w-0 wrap-anywhere text-small font-semibold">
                 {item.name}
               </bdi>
             </button>
@@ -114,6 +114,7 @@ function ItemForm({
           item?.unit.name ??
           '',
         name: name.trim(),
+        coverImageUrl: item?.images?.find((image) => image.isCover)?.thumbUrl,
         otherName: item ? null : name.trim(),
         specs: specs.trim(),
         quantity: total,
@@ -146,6 +147,9 @@ function ItemForm({
       {item?.images?.length ? (
         <Carousel images={item.images} name={item.name} compact />
       ) : null}
+      {item?.description && (
+        <p className="whitespace-pre-wrap wrap-anywhere">{item.description}</p>
+      )}
       {!item && (
         <Field label={copy.itemName}>
           {(props) => (
@@ -162,7 +166,10 @@ function ItemForm({
       {!!attributes.length && (
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-small">
           {attributes.map((value) => (
-            <div key={value.attributeId} className="flex gap-1">
+            <div
+              key={value.attributeId}
+              className="flex min-w-0 flex-wrap gap-x-1"
+            >
               <dt className="text-concrete">{value.attribute.name}</dt>
               <dd>
                 <bdi>{attributeLabel(value)}</bdi>
@@ -195,7 +202,6 @@ function ItemForm({
         {(props) => (
           <Textarea
             {...props}
-            rows={1}
             value={specs}
             maxLength={4000}
             onChange={(event) => {

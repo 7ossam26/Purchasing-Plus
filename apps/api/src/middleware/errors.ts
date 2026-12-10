@@ -8,6 +8,7 @@ export class AppError extends Error {
     public readonly code: string,
     messageAr: string,
     public readonly fixAr?: string,
+    public readonly details?: unknown,
   ) {
     super(messageAr);
     this.name = 'AppError';
@@ -40,7 +41,7 @@ export const errorHandler: ErrorRequestHandler = (
   if (error instanceof AppError) {
     response
       .status(error.status)
-      .json({ error: error.code, message: error.message, fix: error.fixAr });
+      .json({ error: error.code, message: error.message, fix: error.fixAr, details: error.details });
     return;
   }
   response

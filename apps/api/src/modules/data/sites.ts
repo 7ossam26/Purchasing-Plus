@@ -6,7 +6,6 @@ import { createSite as insertSite, updateSite } from '../sites/repo.js';
 import * as repo from './repo.js';
 import {
   activeCell,
-  checkDuplicate,
   namedRows,
   normalizedName,
   type Definition,
@@ -36,7 +35,7 @@ export const sites: Definition = {
   prepare: async ({ tx, viewer }) => {
     const ids = assignedIds(viewer);
     const match = await namedRows((db) => repo.sites(db, ids))(tx);
-    const seen = new Set<string | number>();
+    const seen = new Map<string | number, number>();
     return async (row) => {
       const name = row.text('name');
       const isActive = row.active();
@@ -46,7 +45,7 @@ export const sites: Definition = {
       });
       if (!input) return;
       const existing = match(name);
-      checkDuplicate(seen, existing?.id ?? normalizedName(name), row, 'name');
+      row.claim(seen, existing?.id ?? normalizedName(name), 'name');
       if (ids && !existing) {
         row.issue(
           'name',
@@ -57,6 +56,7 @@ export const sites: Definition = {
       }
       return {
         kind: existing ? 'update' : 'create',
+        identity: [existing?.id, existing?.updatedAt],
         run: async () => {
           const site = existing ?? (await insertSite(tx, input));
           if (

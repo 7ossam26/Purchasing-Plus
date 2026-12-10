@@ -87,7 +87,7 @@ export function DataTable({
                   <th
                     scope="col"
                     key={column.key}
-                    className="whitespace-nowrap border-b border-seam px-4 py-3 text-start"
+                    className="min-w-24 border-b border-seam px-4 py-3 text-start"
                   >
                     {column.label}
                   </th>
@@ -103,7 +103,7 @@ export function DataTable({
                   {table.columns.map(({ key, kind }) => (
                     <td
                       key={key}
-                      className="whitespace-nowrap px-4 py-2 tabular-nums"
+                      className={`px-4 py-2 tabular-nums ${kind === 'text' ? 'min-w-32 whitespace-pre-wrap wrap-anywhere' : 'whitespace-nowrap'}`}
                     >
                       {key === 'number' && row.requestId ? (
                         <Link

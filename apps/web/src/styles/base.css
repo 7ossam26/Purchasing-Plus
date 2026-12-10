@@ -10,6 +10,7 @@
   }
   body {
     @apply bg-plaster font-sans text-body text-ink;
+    overflow-wrap: anywhere;
   }
   :focus-visible {
     outline: 2px solid var(--color-ppr);

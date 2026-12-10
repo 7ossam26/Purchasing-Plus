@@ -18,7 +18,6 @@ import {
 import * as repo from './repo.js';
 import {
   activeCell,
-  checkDuplicate,
   joinNames,
   namedRows,
   normalizedName,
@@ -88,7 +87,7 @@ export const attributes: Definition = {
     })),
   prepare: async (ctx) => {
     const match = await namedRows(repo.attributes)(ctx.tx);
-    const seen = new Set<string | number>();
+    const seen = new Map<string | number, number>();
     return async (row) => {
       const name = row.text('name');
       const isActive = row.active();
@@ -124,7 +123,7 @@ export const attributes: Definition = {
       });
       if (!input) return;
       const existing = match(name);
-      checkDuplicate(seen, existing?.id ?? normalizedName(name), row, 'name');
+      row.claim(seen, existing?.id ?? normalizedName(name), 'name');
       const edit = row.parse(editAttribute, {
         type,
         unitLabel: unitLabel || null,
@@ -133,6 +132,11 @@ export const attributes: Definition = {
       if (!edit) return;
       return {
         kind: existing ? 'update' : 'create',
+        identity: [
+          existing?.id,
+          existing?.updatedAt,
+          existing?.options.map(({ id, updatedAt }) => [id, updatedAt]),
+        ],
         run: async () => {
           const attribute = existing
             ? await updateAttribute(ctx, existing.id, edit)

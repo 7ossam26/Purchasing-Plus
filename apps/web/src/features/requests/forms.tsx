@@ -6,7 +6,8 @@ import {
   urgencies,
   type Urgency,
 } from '@purchasing-plus/shared/lifecycle';
-import { ChevronDown, Minus, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Image, Minus, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 
 import { Button } from '../../components/ui/button.js';
 import { ChipSelect } from '../../components/ui/choice.js';
@@ -144,6 +145,25 @@ export function UnitSelect({
   );
 }
 
+function LineCover({ url, name }: { url?: string | null; name: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-thumbnail border border-seam bg-plaster text-concrete">
+      {url && !failed ? (
+        <img
+          src={url}
+          alt={name}
+          loading="lazy"
+          className="size-full object-contain"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <Image size={22} aria-hidden="true" />
+      )}
+    </span>
+  );
+}
+
 export function RequestFields({
   form,
   units,
@@ -151,6 +171,7 @@ export function RequestFields({
   onChange,
   expanded = false,
   hideUrgency = false,
+  showCovers = false,
 }: {
   form: DraftForm;
   units: NamedRecord[];
@@ -158,6 +179,7 @@ export function RequestFields({
   onChange: (value: DraftForm) => void;
   expanded?: boolean;
   hideUrgency?: boolean;
+  showCovers?: boolean;
 }) {
   return (
     <div className="grid gap-4">
@@ -179,13 +201,20 @@ export function RequestFields({
                 });
               return (
                 <li key={line.key} className="grid gap-2.5 p-3 sm:p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 pt-1">
+                  <div className="flex items-start gap-2">
+                    {showCovers && (
+                      <LineCover
+                        key={line.coverImageUrl}
+                        url={line.coverImageUrl}
+                        name={line.name}
+                      />
+                    )}
+                    <div className="min-w-0 flex-1 pt-1">
                       <h3 className="wrap-anywhere text-subtitle">
                         <bdi>{line.name}</bdi>
                       </h3>
                       {!expanded && line.specs && (
-                        <p className="wrap-anywhere text-small text-concrete">
+                        <p className="whitespace-pre-wrap wrap-anywhere text-small text-concrete">
                           <bdi>{line.specs}</bdi>
                         </p>
                       )}
@@ -211,7 +240,6 @@ export function RequestFields({
                       {(props) => (
                         <Textarea
                           {...props}
-                          rows={1}
                           maxLength={4000}
                           value={line.specs}
                           onChange={(event) =>

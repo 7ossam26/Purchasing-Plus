@@ -46,6 +46,17 @@ export const suppliers = (tx: Tx) =>
     orderBy: { id: 'asc' },
   });
 
+export const importReceipt = (tx: Tx, actorId: number, entity: string, importId: string) =>
+  tx.auditLog.findFirst({
+    where: {
+      actorId,
+      action: 'data.import',
+      entity,
+      newValue: { path: ['importId'], equals: importId },
+    },
+    select: { newValue: true },
+  });
+
 export const startPreview = (tx: Tx) =>
   tx.$executeRaw(Prisma.sql`SAVEPOINT data_preview`);
 export const rewindPreview = (tx: Tx) =>

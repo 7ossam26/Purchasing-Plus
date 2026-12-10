@@ -401,7 +401,7 @@ function Breadcrumb({
                   path={path.slice(0, index + 1)}
                   back
                   onPreview={onPreview}
-                  className="inline-flex min-h-target min-w-target items-center gap-1 rounded-control px-2 py-1 text-small font-semibold hover:bg-plaster"
+                  className="inline-flex min-h-target min-w-0 items-center gap-1 rounded-control px-2 py-1 text-small font-semibold hover:bg-plaster"
                 >
                   {index === 0 && <CategoryIcon name={icon} size={16} />}
                   <bdi className="min-w-0 wrap-anywhere">{part.name}</bdi>
@@ -495,13 +495,13 @@ function FolderGrid({
                 )}
               </span>
               <span className="min-w-0 grow">
-                <span className="flex min-w-0 items-center gap-1">
-                  <bdi className="min-w-0 truncate text-subtitle sm:line-clamp-2 sm:wrap-anywhere sm:whitespace-normal">
+                <span className="flex min-w-0 flex-wrap items-center gap-1">
+                  <bdi className="min-w-0 wrap-anywhere text-subtitle">
                     {folder.name}
                   </bdi>
                   <Stopped active={folder.isActive} />
                 </span>
-                <span className="block truncate text-micro text-concrete">
+                <span className="block wrap-anywhere text-micro text-concrete">
                   {copy.counts(
                     formatNumber(folder.childGroupCount),
                     formatNumber(folder.subtreeItemCount),
@@ -710,7 +710,10 @@ function ItemSample({
     <>
       <SampleCover item={item} />
       <span className="grid min-w-0 content-start gap-1">
-        <bdi className="line-clamp-2 wrap-anywhere text-subtitle">
+        <bdi
+          className={`${search ? '' : 'line-clamp-2'} wrap-anywhere text-subtitle`}
+          title={search ? undefined : item.name}
+        >
           {item.name}
         </bdi>
         {search && (
@@ -724,7 +727,10 @@ function ItemSample({
         {!search && item.attributeValues.length > 0 && (
           <span className="flex flex-wrap gap-x-2 gap-y-1 text-small text-concrete">
             {item.attributeValues.slice(0, 2).map((attribute) => (
-              <bdi key={attribute.attributeId} className="max-w-full truncate">
+              <bdi
+                key={attribute.attributeId}
+                className="max-w-full wrap-anywhere"
+              >
                 {attributeLabel(attribute)}
               </bdi>
             ))}

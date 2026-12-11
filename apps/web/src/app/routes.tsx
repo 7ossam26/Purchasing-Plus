@@ -3,7 +3,11 @@ import {
   reportDestinations,
 } from '@purchasing-plus/shared';
 import { ar } from '@purchasing-plus/shared/i18n/ar';
-import { modules } from '@purchasing-plus/shared/permissions';
+import {
+  modules,
+  sectionKeys,
+  sectionList,
+} from '@purchasing-plus/shared/permissions';
 import { Outlet, type RouteObject } from 'react-router';
 
 import { DialogProvider } from '../components/ui/dialogs.js';
@@ -205,6 +209,25 @@ function moduleRoutes(): RouteObject[] {
       ) : (
         <StandardShell />
       );
+    if (module.planned)
+      return {
+        path: module.path,
+        element: <ProtectedRoute anyOf={module.anyOf} />,
+        children: [
+          {
+            element: shell,
+            children: [
+              {
+                index: true,
+                lazy: async () => {
+                  const { PlannedPage } = await import('../pages/planned.js');
+                  return { Component: () => <PlannedPage module={module} /> };
+                },
+              },
+            ],
+          },
+        ],
+      };
     const page = modulePages[module.id];
     return {
       path: module.path,
@@ -242,6 +265,27 @@ function moduleRoutes(): RouteObject[] {
       ],
     };
   });
+}
+
+function sectionRoutes(): RouteObject[] {
+  return sectionList().map((section) => ({
+    path: section.path,
+    element: <ProtectedRoute anyOf={sectionKeys(section)} />,
+    children: [
+      {
+        element: <StandardShell />,
+        children: [
+          {
+            index: true,
+            lazy: async () => {
+              const { SectionHub } = await import('../pages/section-hub.js');
+              return { Component: () => <SectionHub section={section} /> };
+            },
+          },
+        ],
+      },
+    ],
+  }));
 }
 
 function requestRoutes(path: string): RouteObject {
@@ -402,6 +446,7 @@ export const routes: RouteObject[] = [
         ],
       },
       ...moduleRoutes(),
+      ...sectionRoutes(),
       ...masterDataRoutes,
       ...(import.meta.env.DEV
         ? [{ path: '/dev/ui', lazy: () => import('../pages/dev-ui.js') }]

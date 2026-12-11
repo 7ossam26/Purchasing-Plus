@@ -70,6 +70,24 @@ Keys are stable identifiers; labels are what the editor shows. ✱ = `superadmin
 | `purchasing.sendSupplyOrder` | إرسال أوامر التوريد | `requests.view`, `requests.viewSupplierNames` |
 | `purchasing.handleRemaining` | التعامل مع البنود المتبقية | `requests.view`, `requests.viewPrices`, `requests.viewSupplierNames` |
 
+### Planned ERP screens (2026-12-11)
+
+One key per screen of `10-erp-structure.md`. None requires another key. Keys for actions inside a screen are added by the phase that builds it.
+
+| Area | Key | Label |
+|---|---|---|
+| المشتريات | `directPurchases.view` | فتح شاشة الشراء المباشر |
+| المشتريات | `supplyDeals.view` | فتح شاشة التوريد |
+| المشتريات | `supplyInstall.view` | فتح شاشة التوريد والتركيب |
+| المخزون | `stock.view` | فتح شاشة الأرصدة والأماكن |
+| المخزون | `stockTransfers.view` | فتح شاشة النقل وتأكيد الاستلام |
+| الحسابات | `supplierAccounts.view` | فتح شاشة مستخلصات الموردين والمقاولين |
+| الحسابات | `treasuries.view` | فتح شاشة الخزن |
+| الحسابات | `custodies.view` | فتح شاشة العهدات |
+| الحسابات | `siteCosts.view` | فتح شاشة مصاريف وتقارير المواقع |
+
+Existing roles receive none of them automatically (AC-4). Because of AC-14, a superadmin grants them to the client's admin role first; that admin can then pass them on.
+
 ### الاستلام
 | Key | Label | Requires |
 |---|---|---|
@@ -132,8 +150,8 @@ Create once, only if the roles table is empty. Afterwards the code never referen
 | مدير الموقع | ASSIGNED | requests.view, approve, reject, returnForEdit, raiseUrgency, editQuantities, pause, editWhilePaused, viewTimeline, viewPrices, viewSupplierNames; catalog.view; reports.* except userActivity; records.view |
 | مسؤول المشتريات | ALL | requests.view, viewTimeline, viewPrices, viewSupplierNames; purchasing.*; items.resolveExternally; catalog.view; suppliers.view; records.view |
 | المحاسب | ALL | requests.view, viewTimeline, viewPrices, viewSupplierNames; reports.*; records.view; reports.export (follows every request, approves nothing) |
-| صاحب الشركة | ALL | every non-✱ key under الطلبات, الاستلام, التقارير; masterData.view and all `*.view` |
-| مدير النظام | ALL | users.*, roles.*, settings.manage, data.*, masterData.view and every master-data key, requests.view, records.view |
+| صاحب الشركة | ALL | every non-✱ key under الطلبات, الاستلام, التقارير; masterData.view and all `*.view`, planned screens included |
+| مدير النظام | ALL | users.*, roles.*, settings.manage, data.*, masterData.view and every master-data key, requests.view, records.view, every planned screen's `.view` |
 
 Also seed the five categories with suggested prefixes (كهربا ELC، صحي PLM، سيراميك CER، دهانات PNT، أوكر ومقابض HDW), a starter unit list (قطعة، متر، م²، م³، كرتونة، شيكارة، لتر، جالون، لفة، طقم، كيلو), and default settings.
 
@@ -141,4 +159,5 @@ Also seed the five categories with suggested prefixes (كهربا ELC، صحي P
 
 - `useCan(key)` and `useCanOnSite(key, siteId)` hooks backed by the current user's effective keys, scope and site ids from `GET /api/v1/me`.
 - A module registry in `packages/shared` (`{ id, label, description, icon, path, kind, anyOf: key[] }`, kinds: `operations`, `masterData`, `reports`, `admin`) drives hub tiles and route guards (DESIGN_SYSTEM §2.1). Routes declare `anyOf` keys; missing → "Access denied" page.
+- The section tree (`sections.ts`, spec 10) arranges those modules under Home. A hub's keys are the union of the keys below it.
 - `GET /api/v1/me` returns: user, role name (display only), `isSuperadmin`, `siteScope`, sites, `permissions: string[]`. Refetched quietly on navigation, at most every 10 s.

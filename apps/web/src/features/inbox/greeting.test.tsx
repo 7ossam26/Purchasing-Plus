@@ -60,12 +60,18 @@ afterEach(() => {
 });
 
 describe('home greeting', () => {
-  it('greets the signed-in account by its username in place of «محتاج مني»', async () => {
+  it('heads the page with the signed-in username, above the sections and «محتاج مني»', async () => {
     open('/', () => account('superadmin', 'مدير الدعم'));
-    expect(await greeting('Welcome superadmin')).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: copy.inbox })).toBeNull();
-    // The inbox region keeps its name for assistive technology.
-    expect(screen.getByRole('region', { name: copy.inbox })).toBeTruthy();
+    const heading = await greeting('Welcome superadmin');
+    const sections = screen.getByRole('region', {
+      name: ar.navigation.modules,
+    });
+    const inbox = screen.getByRole('region', { name: copy.inbox });
+    expect(inbox.contains(heading)).toBe(false);
+    const follows = (a: Node, b: Node) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(heading, sections)).toBe(true);
+    expect(follows(sections, inbox)).toBe(true);
   });
 
   it('falls back to the display name, then to a plain greeting', async () => {

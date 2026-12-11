@@ -78,6 +78,7 @@ export function RolesPage() {
   return (
     <RecordManager
       title={copy.title}
+      parent="/admin"
       add={
         canManage
           ? {

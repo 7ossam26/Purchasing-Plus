@@ -119,37 +119,15 @@ function QueueRows({
   );
 }
 
-export function HomeInbox() {
+/** The greeting with the theme shortcut and the quick actions, above everything else on Home. */
+export function HomeHeader() {
   const { profile } = useSession();
   const canCreate = useCan('requests.create');
   const canCreateSite = useCan('sites.create');
   const [siteOpen, setSiteOpen] = useState(false);
-  const canView = useCan('requests.view');
   const [create, setCreate] = useState(false);
-  const [selection, setSelection] = useState('');
-  const inbox = useQuery({
-    queryKey: [
-      ...inboxKey,
-      profile?.siteScope,
-      profile?.sites.map((site) => site.id),
-      profile?.permissions,
-    ],
-    queryFn: ({ signal }) => liveApi.inbox(signal),
-    enabled: canView,
-  });
-  const queues = canView ? (inbox.data?.queues ?? []) : [];
-  const settings = useQuery({
-    queryKey: ['settings'],
-    queryFn: ({ signal }) => settingsApi.get(signal),
-    enabled: queues.some((queue) => queue.items.length > 0),
-  });
-  const current =
-    queues.find((queue) => selection === queue.id) ??
-    queues.find((queue) => queue.count > 0) ??
-    queues[0];
   return (
-    // The region keeps its «محتاج مني» name; the visible heading greets the signed-in account.
-    <section aria-label={copy.inbox} className="grid min-w-0 gap-3">
+    <>
       {/* Left to right: «طلب جديد» (with any other action beside it) → theme toggle → greeting. */}
       {/* Phones: a second action drops under «طلب جديد» so the greeting keeps the width. */}
       <header className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
@@ -174,6 +152,43 @@ export function HomeInbox() {
           </Button>
         )}
       </header>
+      {siteOpen && canCreateSite && (
+        <SiteDialog onClose={() => setSiteOpen(false)} />
+      )}
+      {create && <NewRequestDialog onClose={() => setCreate(false)} />}
+    </>
+  );
+}
+
+export function HomeInbox() {
+  const { profile } = useSession();
+  const canView = useCan('requests.view');
+  const [selection, setSelection] = useState('');
+  const inbox = useQuery({
+    queryKey: [
+      ...inboxKey,
+      profile?.siteScope,
+      profile?.sites.map((site) => site.id),
+      profile?.permissions,
+    ],
+    queryFn: ({ signal }) => liveApi.inbox(signal),
+    enabled: canView,
+  });
+  const queues = canView ? (inbox.data?.queues ?? []) : [];
+  const settings = useQuery({
+    queryKey: ['settings'],
+    queryFn: ({ signal }) => settingsApi.get(signal),
+    enabled: queues.some((queue) => queue.items.length > 0),
+  });
+  const current =
+    queues.find((queue) => selection === queue.id) ??
+    queues.find((queue) => queue.count > 0) ??
+    queues[0];
+  return (
+    <section aria-labelledby="home-inbox" className="grid min-w-0 gap-3">
+      <h2 id="home-inbox" className="text-section">
+        {copy.inbox}
+      </h2>
       <InlineError error={inbox.error} retry={() => void inbox.refetch()} />
       {canView && inbox.isPending ? (
         <div role="status" aria-label={ar.common.loading}>
@@ -200,10 +215,6 @@ export function HomeInbox() {
           </div>
         )
       )}
-      {siteOpen && canCreateSite && (
-        <SiteDialog onClose={() => setSiteOpen(false)} />
-      )}
-      {create && <NewRequestDialog onClose={() => setCreate(false)} />}
     </section>
   );
 }

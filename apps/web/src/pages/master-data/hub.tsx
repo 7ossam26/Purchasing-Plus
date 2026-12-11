@@ -1,7 +1,6 @@
 import { admin, ar, masterData as copy } from '@purchasing-plus/shared/i18n/ar';
 import type { PermissionKey } from '@purchasing-plus/shared/permissions';
 import {
-  ChevronRight,
   FolderTree,
   MapPin,
   Package,
@@ -9,9 +8,9 @@ import {
   SlidersHorizontal,
   Truck,
 } from 'lucide-react';
-import { Link } from 'react-router';
 
 import { can, useSession } from '../../app/session.js';
+import { HubTile } from '../../components/shared/hub-tile.js';
 import { EmptyState } from '../../components/ui/states.js';
 
 const tiles = [
@@ -71,27 +70,13 @@ export function MasterDataPage() {
       {available.length ? (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {available.map(([key, path, Icon, title, description]) => (
-            <li key={key}>
-              <Link
-                to={path}
-                className="flex h-full items-center gap-3 rounded-panel border border-seam bg-paper p-4 hover:border-concrete hover:bg-neutral-bg"
-              >
-                <span className="grid size-target shrink-0 place-items-center rounded-control bg-plaster">
-                  <Icon size={24} strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-subtitle">{title}</span>
-                  <span className="block text-small text-concrete">
-                    {description}
-                  </span>
-                </span>
-                <ChevronRight
-                  className="rtl-mirror shrink-0 text-concrete"
-                  size={20}
-                  aria-hidden="true"
-                />
-              </Link>
-            </li>
+            <HubTile
+              key={key}
+              to={path}
+              icon={<Icon size={24} strokeWidth={1.75} aria-hidden="true" />}
+              title={title}
+              description={description}
+            />
           ))}
         </ul>
       ) : (

@@ -100,7 +100,9 @@ No gradients, glass or blur effects, coloured shadows, emoji, stock photos or il
 | Screen | Archetype | Notes |
 |---|---|---|
 | Login | §6 L | Username, password, «دخول»; lockout message names the wait time |
-| Home «محتاج مني» (heading: `Welcome {label}`) | Queue + hub (§6 G + §6 A) | See 05 |
+| Home (heading: `Welcome {label}`) | Hub + queue (§6 A + §6 G) | Sections, then «محتاج مني». See 05 |
+| Section hubs | §6 A | Breadcrumb, then the permitted children. «قريبًا» chip where nothing inside works yet. See 10 |
+| Planned screens | — | Breadcrumb, «قريبًا», what the screen will hold. No actions. See 10 |
 | New request | Guided workspace (§6 E), simplified for phones | Below |
 | Request page | Entity detail (§6 I) | Below |
 | Catalog explorer (picker and التكويدات) | Custom | Below |

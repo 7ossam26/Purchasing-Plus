@@ -135,6 +135,7 @@ export function UsersPage() {
   return (
     <RecordManager
       title={copy.title}
+      parent="/admin"
       add={
         canManage
           ? {

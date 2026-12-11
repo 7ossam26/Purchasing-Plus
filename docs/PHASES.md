@@ -37,6 +37,20 @@ Reasoning effort: **High** for logic-heavy phases, **Medium** for the rest. Don'
 | P18 | Production Docker image, Dokploy, R2, backups | Sol | Medium | `prompts/P18-deploy.md` |
 | P19 | Full-lifecycle tests, security and accessibility pass | **Astra** | High | `prompts/P19-hardening.md` |
 
+## ERP phases (from 2026-12-11)
+
+The structure and the agreed rules are in `docs/spec/10-erp-structure.md`. Settle a phase's open questions there before starting it.
+
+| # | Phase | Status |
+|---|---|---|
+| P20 | Section tree, hubs, planned screens and their permission keys | Built |
+| P21 | Treasuries and عهدات | Planned |
+| P22 | Direct purchases and site costs | Planned |
+| P23 | Supply agreements, purchase invoices and supplier accounts | Planned |
+| P24 | Supply and install, contractor statements | Planned |
+| P25 | Stock and transfers with confirmed receipt | Planned |
+| P26 | Site reports | Planned |
+
 ## How to run a phase
 
 1. Start a **new thread** in the Codex desktop app on the repo (Local mode). Pick the model and effort from the table.

@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client';
 import { createSupport } from '@purchasing-plus/shared';
 import {
   closeOverRequires,
+  modules,
   type PermissionKey,
 } from '@purchasing-plus/shared/permissions';
 
@@ -36,6 +37,9 @@ const resources = [
   'sites',
 ] as const;
 const views = resources.map((k) => `${k}.view` as const);
+const plannedViews = modules
+  .filter((item) => item.planned)
+  .flatMap((item) => item.anyOf);
 const changes: PermissionKey[] = [
   'requests.pause',
   'requests.editWhilePaused',
@@ -100,6 +104,7 @@ export const seeds: {
       ...read,
       ...changes,
       ...views,
+      ...plannedViews,
       'users.view',
       'roles.view',
       'requests.create',
@@ -115,6 +120,8 @@ export const seeds: {
     name: 'مدير النظام',
     siteScope: 'ALL',
     keys: [
+      // Managers can only grant keys they hold, so the admin needs every screen key.
+      ...plannedViews,
       'users.view',
       'users.manage',
       'roles.view',

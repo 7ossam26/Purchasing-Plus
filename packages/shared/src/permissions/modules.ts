@@ -3,13 +3,14 @@ import {
   purchasingUi,
   reportsUi,
   requestUi,
+  sectionsUi,
   supportUi,
 } from '../i18n/ar.js';
 import { reportHubKeys } from '../reports.js';
 
 import type { PermissionKey } from './registry.js';
 import { purchasingKeys } from './registry.js';
-interface Module {
+export interface Module {
   id: string;
   label: string;
   description: string;
@@ -17,8 +18,27 @@ interface Module {
   path: string;
   kind: 'admin' | 'support' | 'masterData' | 'reports' | 'operations';
   parent?: string;
+  /** Its place is settled and it opens a «قريبًا» page; the work itself isn't built yet. */
+  planned?: true;
   anyOf: PermissionKey[];
   children?: { path: string; anyOf: PermissionKey[] }[];
+}
+function planned(
+  id: keyof typeof sectionsUi.planned,
+  icon: string,
+  path: string,
+): Module {
+  const { label, description } = sectionsUi.planned[id];
+  return {
+    id,
+    label,
+    description,
+    icon,
+    path,
+    kind: 'operations',
+    planned: true,
+    anyOf: [`${id}.view`],
+  };
 }
 export const modules: Module[] = [
   {
@@ -32,13 +52,22 @@ export const modules: Module[] = [
   },
   {
     id: 'requests',
-    label: requestUi.title,
+    label: sectionsUi.order,
     description: requestUi.description,
     icon: 'ClipboardList',
     path: '/requests',
     kind: 'operations',
     anyOf: ['requests.view'],
   },
+  planned('directPurchases', 'HandCoins', '/procurement/materials/direct'),
+  planned('supplyDeals', 'Truck', '/procurement/supply'),
+  planned('supplyInstall', 'Hammer', '/procurement/supply-install'),
+  planned('stock', 'Warehouse', '/inventory/stock'),
+  planned('stockTransfers', 'ArrowLeftRight', '/inventory/transfers'),
+  planned('supplierAccounts', 'FileCheck', '/supplier-accounts'),
+  planned('treasuries', 'Vault', '/finance/treasuries'),
+  planned('custodies', 'Wallet', '/finance/custodies'),
+  planned('siteCosts', 'Receipt', '/sites/costs'),
   {
     id: 'catalog',
     label: copy.items,
@@ -81,7 +110,7 @@ export const modules: Module[] = [
   },
   {
     id: 'sites',
-    label: 'المواقع',
+    label: sectionsUi.siteRecords,
     description: 'إدارة مواقع العمل',
     icon: 'MapPin',
     path: '/master-data/sites',

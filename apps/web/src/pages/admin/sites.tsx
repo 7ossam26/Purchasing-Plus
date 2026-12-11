@@ -1,6 +1,7 @@
 import { admin } from '@purchasing-plus/shared/i18n/ar';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useLocation } from 'react-router';
 
 import { useCan, useSession } from '../../app/session.js';
 import {
@@ -36,7 +37,13 @@ const columns: TableColumn<Site>[] = [
   },
 ];
 
+const masterData = '/master-data';
+const sitesHub = '/sites';
+
 export function SitesPage() {
+  // Both hubs list this screen; closing it goes back to the one it was opened from.
+  const { state } = useLocation() as { state: { hub?: unknown } | null };
+  const [parent] = useState(state?.hub === sitesHub ? sitesHub : masterData);
   const canAdd = useCan('sites.create');
   const canEdit = useCan('sites.edit');
   const canDeactivate = useCan('sites.delete');
@@ -83,7 +90,7 @@ export function SitesPage() {
   return (
     <RecordManager
       title={admin.sites}
-      parent="/master-data"
+      parent={parent}
       add={
         canAdd
           ? {

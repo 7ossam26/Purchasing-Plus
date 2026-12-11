@@ -123,9 +123,9 @@ export async function uploadData(req: Request, entity: DataEntity) {
   if (format !== 'xlsx' && format !== 'csv') throw badUpload();
   const file = await readData(entity, format, bytes);
   if (draft) applyEdits(file, draft);
-  const edits = draft?.edits.toSorted(
+  const edits = [...(draft?.edits ?? [])].sort(
     (a, b) => a.row - b.row || a.column.localeCompare(b.column),
-  ) ?? [];
+  );
   return {
     ...file,
     draft,

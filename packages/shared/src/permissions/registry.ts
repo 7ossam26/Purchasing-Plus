@@ -67,6 +67,20 @@ const definitions = {
     'التعامل مع البنود المتبقية',
     ['requests.view', 'requests.viewPrices', 'requests.viewSupplierNames'],
   ),
+  // Planned ERP sections (spec 10). Each key opens one screen; action keys come with its phase.
+  'directPurchases.view': entry('المشتريات', 'فتح شاشة الشراء المباشر', []),
+  'supplyDeals.view': entry('المشتريات', 'فتح شاشة التوريد', []),
+  'supplyInstall.view': entry('المشتريات', 'فتح شاشة التوريد والتركيب', []),
+  'stock.view': entry('المخزون', 'فتح شاشة الأرصدة والأماكن', []),
+  'stockTransfers.view': entry('المخزون', 'فتح شاشة النقل وتأكيد الاستلام', []),
+  'supplierAccounts.view': entry(
+    'الحسابات',
+    'فتح شاشة مستخلصات الموردين والمقاولين',
+    [],
+  ),
+  'treasuries.view': entry('الحسابات', 'فتح شاشة الخزن', []),
+  'custodies.view': entry('الحسابات', 'فتح شاشة العهدات', []),
+  'siteCosts.view': entry('الحسابات', 'فتح شاشة مصاريف وتقارير المواقع', []),
   'receipt.record': entry('الاستلام', 'تسجيل الاستلام', ['requests.view']),
   'items.resolveExternally': entry('الاستلام', 'تعليم بند «اتحل من المهندس»', [
     'requests.view',

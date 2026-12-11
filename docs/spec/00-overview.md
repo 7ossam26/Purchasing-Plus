@@ -2,6 +2,8 @@
 
 Purchasing+ is an internal web app for a finishing (تشطيبات) contractor. It takes a material request from a site engineer, gets it approved, collects supplier prices over WhatsApp, gets the pricing approved, sends supply orders, and tracks receipt on site until every item is closed.
 
+Since 2026-12-11 the app is growing into a contractor ERP whose sections nest inside each other. `10-erp-structure.md` defines that structure, what is agreed for each section, and what is still planned.
+
 This spec is the single source of truth. It replaces `Purchasing_Plus_notes.md` and the three Q&A rounds it was built from. When the spec and anything else disagree, the spec wins. When the spec is silent, follow `docs/spec/09-assumptions.md`, then choose the conservative option and write it under "Open questions" in `docs/PROGRESS.md`.
 
 ## Deployment model
@@ -57,7 +59,9 @@ Roles are created in the role editor, never in code (see `01-access-control.md`)
 
 ## Out of scope for v1
 
-Printing and PDFs; uploading supplier quotes and OCR; automatic WhatsApp sending (Business API); images sent to suppliers; supplier payments and accounts; budgets; site inventory; comments on requests; sound or browser-push notifications; importing users; multi-company tenancy.
+Printing and PDFs; uploading supplier quotes and OCR; automatic WhatsApp sending (Business API); images sent to suppliers; budgets; comments on requests; sound or browser-push notifications; importing users; multi-company tenancy.
+
+Supplier accounts and payments, treasuries and stock were out of scope for v1. They are now planned sections (`10-erp-structure.md`).
 
 ## Spec index
 
@@ -72,3 +76,4 @@ Printing and PDFs; uploading supplier quotes and OCR; automatic WhatsApp sending
 | `07-ui-design.md` | Visual tokens, screens, folder explorer, mobile patterns, copy |
 | `08-architecture.md` | Stack, repo layout, API conventions, testing, deployment, security |
 | `09-assumptions.md` | Decisions made where the answers were silent |
+| `10-erp-structure.md` | The section tree, agreed ERP rules, planned sections and their open questions |

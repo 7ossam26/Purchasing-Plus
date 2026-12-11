@@ -153,6 +153,7 @@ Separate    Admin console (own shell, own nav)
 
 - Most work happens at **level 2**. Reference data is at level 3. Nothing important is deeper than level 4.
 - Inside a module, sub-areas use **tabs** or **steps**, not more pages.
+- **Purchasing+ (spec 10):** hubs nest, so a request sits at level 5 (Home › المشتريات › شراء خامة › طلبية › request). Breadcrumbs, «طلب جديد» and «محتاج مني» on Home keep daily work one tap away.
 
 ### 2.3 User roles as UX drivers
 

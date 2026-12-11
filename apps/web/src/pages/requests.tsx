@@ -19,6 +19,7 @@ import { Button } from '../components/ui/button.js';
 import { Field, Input, Select } from '../components/ui/field.js';
 import { EmptyState } from '../components/ui/states.js';
 import { NewRequestDialog } from '../features/requests/new-request.js';
+import { OrderNavigation } from '../features/requests/order-tabs.js';
 import { RequestFacts } from '../features/requests/summary.js';
 import { requestHref, useOptions } from '../features/requests/workspace.js';
 import { requestApi } from '../lib/api/requests.js';
@@ -88,6 +89,7 @@ export function RequestsPage() {
   );
   return (
     <section className="mx-auto grid max-w-5xl gap-4">
+      <OrderNavigation />
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-title sm:text-title-wide">{copy.title}</h1>
         {newButton}

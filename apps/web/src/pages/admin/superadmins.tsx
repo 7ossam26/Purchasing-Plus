@@ -165,6 +165,7 @@ export function SuperadminsPage() {
   return (
     <RecordManager
       title={copy.title}
+      parent="/admin"
       add={{ id: 'add', label: copy.add, onClick: () => setAdding(true) }}
     >
       <InlineError error={action.error} />

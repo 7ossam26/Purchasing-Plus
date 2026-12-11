@@ -266,7 +266,7 @@ function ImportFile({ entity }: { entity: DataEntity }) {
               .filter((row) => rows.has(row))
               .map((row) => (
                 <div key={row}>
-                  <Button variant="secondary" onClick={() => setEditor({ row, column: dataColumns[entity][0] })}>
+                  <Button variant="secondary" onClick={() => setEditor({ row, column: dataColumns[entity][0]! })}>
                     {copy.editRow(formatNumber(row))}
                   </Button>
                 </div>

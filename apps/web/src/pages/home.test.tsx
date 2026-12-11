@@ -8,6 +8,7 @@ import {
   ar,
   reportsUi,
   requestUi,
+  sectionsUi,
   uiPreview,
 } from '@purchasing-plus/shared/i18n/ar';
 import {
@@ -235,12 +236,19 @@ describe('session and protected routes', () => {
     expect(
       await screen.findByRole('heading', { name: ar.appName }),
     ).toBeTruthy();
-    expect(screen.getByRole('link', { name: /المستخدمون/ })).toBeTruthy();
-    expect(screen.queryByText('الأدوار والصلاحيات')).toBeNull();
+    const tiles = within(
+      screen.getByRole('region', { name: ar.navigation.modules }),
+    ).getAllByRole('link');
+    expect(tiles.map((tile) => tile.getAttribute('href'))).toEqual(['/admin']);
     expect(screen.queryByText('التكويدات')).toBeNull();
     expect(
       screen.queryByRole('button', { name: admin.siteManager.add }),
     ).toBeNull();
+    fireEvent.click(tiles[0]!);
+    expect(
+      await screen.findByRole('link', { name: /المستخدمون/ }),
+    ).toBeTruthy();
+    expect(screen.queryByText('الأدوار والصلاحيات')).toBeNull();
   });
   it('creates a site directly from home with the create permission', async () => {
     const { router, fetch } = setup('/', (path, request) => {
@@ -469,9 +477,14 @@ it('takes a view-only site stakeholder from Home to someone else’s saved draft
     if (url.pathname === '/api/v1/requests/7') return json(draft);
     return json({ queues: [], items: [], unread: 0 });
   });
-  fireEvent.click(
-    await screen.findByRole('link', { name: new RegExp(requestUi.title) }),
-  );
+  for (const { label } of [
+    sectionsUi.procurement,
+    sectionsUi.materials,
+    { label: sectionsUi.order },
+  ])
+    fireEvent.click(
+      await screen.findByRole('link', { name: new RegExp('^' + label) }),
+    );
   await waitFor(() => expect(router.state.location.pathname).toBe('/requests'));
   const row = await screen.findByRole('link', {
     name: new RegExp(statusMap.DRAFT.label),

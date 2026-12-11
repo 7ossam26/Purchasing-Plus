@@ -4,6 +4,7 @@ import {
   ar,
   catalogImages as imageCopy,
   masterData as copy,
+  sectionsUi,
 } from '@purchasing-plus/shared/i18n/ar';
 import type { PermissionKey } from '@purchasing-plus/shared/permissions';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -759,8 +760,13 @@ it('navigates ordered images and only renders client-approved details during pre
 });
 it('lets a catalog-only engineer reach presentation from Home', async () => {
   const { router, fetch } = setup('/', ['catalog.view']);
+  fireEvent.click(
+    await screen.findByRole('link', {
+      name: new RegExp('^' + sectionsUi.inventory.label),
+    }),
+  );
   const link = await screen.findByRole('link', {
-    name: new RegExp(copy.items),
+    name: new RegExp('^' + copy.items),
   });
   expect(link.getAttribute('href')).toBe('/catalog');
   await act(() => router.navigate('/catalog/item/11'));

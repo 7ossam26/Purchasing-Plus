@@ -1,4 +1,4 @@
-import { type DataPreview } from '@purchasing-plus/shared';
+import type { DataDraftPreview } from '@purchasing-plus/shared';
 import { dataUi as copy } from '@purchasing-plus/shared/i18n/ar';
 import type { PermissionKey } from '@purchasing-plus/shared/permissions';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -15,10 +15,19 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../../app/query.js';
 import { routes } from '../../app/routes.js';
 
-const valid: DataPreview = { create: 2, update: 1, errors: [] };
-const invalid: DataPreview = {
+const valid: DataDraftPreview = {
+  create: 2,
+  update: 1,
+  totalRows: 3,
+  errors: [],
+  repairRows: [],
+  previewToken: 'checked',
+};
+const invalid: DataDraftPreview = {
   create: 0,
   update: 0,
+  totalRows: 1,
+  repairRows: [],
   errors: [
     {
       row: 4,
@@ -58,8 +67,8 @@ function setup(
   return fetch;
 }
 
-function drop(filename: string) {
-  fireEvent.drop(screen.getByRole('button', { name: copy.selectFile }), {
+function drop(filename: string, target: string = copy.selectFile) {
+  fireEvent.drop(screen.getByRole('button', { name: target }), {
     dataTransfer: { files: [new File(['contents'], filename)] },
   });
 }
@@ -102,7 +111,7 @@ it('previews the selected entity, shows the repair, and commits only the replace
   fireEvent.click(importButton);
   expect(commits).toEqual([]);
 
-  drop('fixed.xlsx');
+  drop('fixed.xlsx', copy.replaceFile);
   await screen.findByText(copy.ready);
   expect(screen.queryByRole('region', { name: copy.errors })).toBeNull();
   expect(screen.getByText('2')).toBeTruthy();

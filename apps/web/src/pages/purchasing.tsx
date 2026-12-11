@@ -21,6 +21,7 @@ import { Button } from '../components/ui/button.js';
 import { Field, Select } from '../components/ui/field.js';
 import { EmptyState } from '../components/ui/states.js';
 import { Tabs } from '../components/ui/tabs.js';
+import { OrderNavigation } from '../features/requests/order-tabs.js';
 import { RequestFacts } from '../features/requests/summary.js';
 import { requestHref } from '../features/requests/workspace.js';
 import { requestApi } from '../lib/api/requests.js';
@@ -160,6 +161,7 @@ export function PurchasingPage() {
   );
   return (
     <section className="mx-auto grid max-w-5xl gap-4">
+      <OrderNavigation />
       <h1 className="text-title sm:text-title-wide">{copy.queue}</h1>
       <Tabs
         label={copy.views}

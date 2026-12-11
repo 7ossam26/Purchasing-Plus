@@ -48,7 +48,9 @@ These guide the later phases. Nothing below is implemented by P20.
 - **توريد** starts with a direct agreement with the supplier. It needs no engineer request.
 - **Order and invoice are different documents.** A purchase order says what was asked for. A purchase invoice records what is owed. Debt and percentages come from the invoice, never from the order.
 - **Percentage.** Paid percentage = paid ÷ invoice total. Example: goods worth 100,000 on site X with 50,000 paid is 50%, with 50,000 remaining. Each payment raises it until 100%. توريد وتركيب uses the same rule; the progress of the work is not recorded.
-- **الخزن والعهدات.** Every movement of money goes through a treasury or a عهدة.
+- **الخزن والعهدات.** Every movement of money goes through a treasury or a عهدة. Decided on 2026-12-11:
+  - A عهدة can go negative: a person may spend more than they hold, and the company then owes them the difference.
+  - The accountant hands over a عهدة and picks the treasury it comes from. The amount leaves that treasury and is added to the person's عهدة. In code this is a permission key, never a role name (AC-1).
 - **المخزون.** A place is a store, an office or a site. A transfer is not complete until the receiver confirms it. A site is the last stop: goods confirmed there have arrived for good.
 - **المواقع.** Each site shows what was spent on it and its own reports.
 
@@ -56,7 +58,7 @@ These guide the later phases. Nothing below is implemented by P20.
 
 | Phase | Covers | To settle first |
 |---|---|---|
-| P21 | Treasuries and عهدات | Can a عهدة go negative? Who hands it over and who settles it? |
+| P21 | Treasuries and عهدات | Who settles a عهدة, and does the remainder return to the treasury it came from? |
 | P22 | Direct purchases and site costs | Does a direct purchase need approval or a photo of the invoice? |
 | P23 | Supply agreements, invoices, supplier accounts | Are opening balances needed, as in ERP-V2? Does a طلبية create its invoice automatically? |
 | P24 | توريد وتركيب and contractor statements | Is a contractor a kind of supplier or a separate record? |

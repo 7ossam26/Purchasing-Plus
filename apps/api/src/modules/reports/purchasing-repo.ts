@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client';
-import type { ReportPeriod } from '@purchasing-plus/shared';
+import { cairoReportPeriod, type ReportPeriod } from '@purchasing-plus/shared';
 
 import { during, type ReadRows } from './repo.js';
 
@@ -11,7 +11,7 @@ const eligible = Prisma.sql`
 const committed = Prisma.sql`p.status IN ('SUBMITTED', 'APPROVED')`;
 const committedAt = Prisma.sql`coalesce(p."decidedAt", p."submittedAt")`;
 
-function approvedLines(period: ReportPeriod) {
+function approvedLines(period: ReportPeriod | null) {
   return Prisma.sql`
     SELECT r.id AS "requestId", r."siteId", r."categoryId", ${committedAt} AS at,
       l."itemId", l."supplierId", l."lineTotal" AS amount
@@ -27,7 +27,11 @@ function approvedLines(period: ReportPeriod) {
   `;
 }
 
-export function spending(read: ReadRows, period: ReportPeriod, names: boolean) {
+export function spending(
+  read: ReadRows,
+  period: ReportPeriod | null,
+  names: boolean,
+) {
   const month = Prisma.sql`to_char((at AT TIME ZONE 'UTC') AT TIME ZONE 'Africa/Cairo', 'YYYY-MM')`;
   const amounts = Prisma.sql`,
     first_fee AS (
@@ -62,6 +66,20 @@ export function spending(read: ReadRows, period: ReportPeriod, names: boolean) {
       FROM amounts GROUP BY GROUPING SETS ((month), ()) ORDER BY month NULLS FIRST
     `),
   ]);
+}
+
+/** Priced request lines and their delivery fees, by the same rules as the spending report. */
+export async function committedTotal(
+  read: ReadRows,
+  { from, to }: { from?: string; to?: string },
+) {
+  const period =
+    from && to ? cairoReportPeriod({ from, to }, new Date()) : null;
+  const [, [total]] = await spending(read, period, false);
+  return {
+    amount: String(total?.amount ?? '0'),
+    fee: String(total?.fee ?? '0'),
+  };
 }
 
 export function suppliers(

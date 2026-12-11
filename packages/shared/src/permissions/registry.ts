@@ -68,7 +68,11 @@ const definitions = {
     ['requests.view', 'requests.viewPrices', 'requests.viewSupplierNames'],
   ),
   // Planned ERP sections (spec 10). Each key opens one screen; action keys come with its phase.
-  'directPurchases.view': entry('المشتريات', 'فتح شاشة الشراء المباشر', []),
+  'directPurchases.view': entry(
+    'المشتريات',
+    'تسجيل شراء مباشر من عهدته هو',
+    [],
+  ),
   'supplyDeals.view': entry('المشتريات', 'فتح شاشة التوريد', []),
   'supplyInstall.view': entry('المشتريات', 'فتح شاشة التوريد والتركيب', []),
   'stock.view': entry('المخزون', 'فتح شاشة الأرصدة والأماكن', []),
@@ -102,7 +106,17 @@ const definitions = {
     'custodies.viewAll',
     'treasuries.view',
   ]),
-  'siteCosts.view': entry('الحسابات', 'فتح شاشة مصاريف وتقارير المواقع', []),
+  'siteCosts.view': entry('الحسابات', 'رؤية مصاريف المواقع ومين صرفها', []),
+  'siteCosts.record': entry(
+    'الحسابات',
+    'تسجيل مصروف على موقع من خزنة أو من عهدة أي شخص',
+    [
+      'siteCosts.view',
+      'treasuries.view',
+      'custodies.view',
+      'custodies.viewAll',
+    ],
+  ),
   'receipt.record': entry('الاستلام', 'تسجيل الاستلام', ['requests.view']),
   'items.resolveExternally': entry('الاستلام', 'تعليم بند «اتحل من المهندس»', [
     'requests.view',
@@ -161,6 +175,21 @@ const definitions = {
   'units.delete': entry('التكويدات', 'إيقاف الوحدات', [
     'masterData.view',
     'units.view',
+  ]),
+  'expenseTypes.view': entry('التكويدات', 'عرض أنواع المصاريف', [
+    'masterData.view',
+  ]),
+  'expenseTypes.create': entry('التكويدات', 'إضافة أنواع المصاريف', [
+    'masterData.view',
+    'expenseTypes.view',
+  ]),
+  'expenseTypes.edit': entry('التكويدات', 'تعديل أنواع المصاريف', [
+    'masterData.view',
+    'expenseTypes.view',
+  ]),
+  'expenseTypes.delete': entry('التكويدات', 'إيقاف أنواع المصاريف', [
+    'masterData.view',
+    'expenseTypes.view',
   ]),
   'suppliers.view': entry('التكويدات', 'عرض الموردين', ['masterData.view']),
   'suppliers.create': entry('التكويدات', 'إضافة الموردين', [

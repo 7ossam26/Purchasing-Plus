@@ -41,6 +41,10 @@ function toMovementDto(row: repo.MovementRow, canReverse: boolean) {
     actorName: row.actorName,
     from: side(row.fromTreasury, row.fromCustodian),
     to: side(row.toTreasury, row.toCustodian),
+    siteCost: row.siteCost && {
+      siteName: row.siteCost.site.name,
+      typeName: row.siteCost.type?.name ?? null,
+    },
     reversesId: row.reversesId,
     reversedById: row.reversedBy?.id ?? null,
     canReverse: canReverse && row.type !== 'REVERSAL' && !row.reversedBy,
@@ -63,7 +67,7 @@ const sameMovement = (row: repo.MovementRow, draft: repo.MovementDraft) =>
  * balance read here can't change before the row is inserted. A repeated key returns the first row
  * before any state check, because that first row may itself have changed the state.
  */
-async function record(
+export async function recordMovement(
   ctx: Context,
   requestKey: string,
   draft: repo.MovementDraft,
@@ -132,7 +136,7 @@ export async function addTreasury(
   const row = await repo.createTreasury(ctx.tx, name);
   await ctx.audit('treasury.create', 'Treasury', row.id, null, row);
   if (amountSign(openingBalance) > 0)
-    await record(ctx, requestKey, {
+    await recordMovement(ctx, requestKey, {
       type: 'OPENING',
       amount: openingBalance,
       toTreasuryId: row.id,
@@ -157,7 +161,7 @@ export function moveCash(
   { treasuryId, requestKey, ...input }: MoveTreasuryCash,
 ) {
   const { type, amount, note } = input;
-  return record(ctx, requestKey, {
+  return recordMovement(ctx, requestKey, {
     type,
     amount,
     note,
@@ -173,7 +177,7 @@ export async function reverseMovement(
   { reason, requestKey }: { reason: string; requestKey: string },
 ) {
   const original = await repo.findMovement(ctx.tx, id);
-  return record(
+  return recordMovement(
     ctx,
     requestKey,
     {
@@ -271,7 +275,7 @@ export function handOver(
     requestKey,
   }: ReturnType<typeof handOverCustody.parse>,
 ) {
-  return record(
+  return recordMovement(
     ctx,
     requestKey,
     {
@@ -303,7 +307,7 @@ export function settle(
   }: ReturnType<typeof settleCustody.parse>,
 ) {
   const amount = absoluteAmount(balance);
-  return record(
+  return recordMovement(
     ctx,
     requestKey,
     amountSign(balance) > 0

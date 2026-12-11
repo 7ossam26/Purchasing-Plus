@@ -37,7 +37,6 @@ import {
   cashKey,
   invalidateCash,
   newRequestKey,
-  type CashMovement,
   type Person,
   type Treasury,
 } from '../../lib/api/cash.js';
@@ -50,7 +49,7 @@ type Parsed<T> =
  * One dialog for every cash form. The request key is created once per opened dialog, so pressing
  * save again after a dropped connection can't move the money twice.
  */
-function CashDialog<Input>({
+export function CashDialog<Input>({
   title,
   description,
   submitLabel,
@@ -134,7 +133,7 @@ function CashDialog<Input>({
   );
 }
 
-function AmountField({
+export function AmountField({
   label = copy.amount,
   hint,
   error,
@@ -163,7 +162,7 @@ function AmountField({
   );
 }
 
-function NoteField({
+export function NoteField({
   label = copy.optionalNote,
   hint,
   required,
@@ -193,7 +192,7 @@ function NoteField({
   );
 }
 
-function TreasuryField({
+export function TreasuryField({
   label,
   error,
   exclude,
@@ -400,11 +399,14 @@ export function MoveDialog({
   );
 }
 
-function PersonField({
+export function PersonField({
+  search: find,
   error,
   value,
   onChange,
 }: {
+  /** Each screen asks for people through its own grant. */
+  search: (search: string, signal: AbortSignal) => Promise<{ items: Person[] }>;
   error?: string;
   value?: Person;
   onChange: (person: Person) => void;
@@ -414,7 +416,7 @@ function PersonField({
   const people = useQuery({
     queryKey: [...cashKey, 'people', q],
     placeholderData: keepPreviousData,
-    queryFn: ({ signal }) => cashApi.people(q, signal),
+    queryFn: ({ signal }) => find(q, signal),
   });
   return (
     <div className="grid gap-2">
@@ -511,6 +513,7 @@ export function HandOverDialog({
         <>
           {!fixed && (
             <PersonField
+              search={cashApi.people}
               error={picked ? undefined : errors.person}
               value={picked}
               onChange={setPicked}
@@ -586,10 +589,10 @@ export function SettleDialog({
 }
 
 export function ReverseDialog({
-  movement,
+  movementId,
   onClose,
 }: {
-  movement: CashMovement;
+  movementId: number;
   onClose: () => void;
 }) {
   const [reason, setReason] = useState('');
@@ -602,7 +605,7 @@ export function ReverseDialog({
       parse={(requestKey) =>
         reverseCashMovement.safeParse({ reason, requestKey })
       }
-      save={(input) => cashApi.reverse(movement.id, input)}
+      save={(input) => cashApi.reverse(movementId, input)}
       success={copy.reverseDone}
       onClose={onClose}
     >

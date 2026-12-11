@@ -368,6 +368,9 @@ it('confirms and audits maintenance, purges by age, and resets exactly operation
       db.catalogItemPrice.count(),
       db.requestNumberSequence.count(),
       db.cashMovement.count(),
+      db.siteCost.count(),
+      db.siteCostItem.count(),
+      db.siteCostImage.count(),
     ]);
   const preserved = () =>
     Promise.all([
@@ -387,6 +390,7 @@ it('confirms and audits maintenance, purges by age, and resets exactly operation
       db.supplierCategory.findMany(),
       db.codeSequence.findMany(),
       db.treasury.findMany(),
+      db.expenseType.findMany(),
     ]);
   const treasury = await db.treasury.create({ data: { name: 'المكتب' } });
   await db.cashMovement.create({
@@ -401,6 +405,44 @@ it('confirms and audits maintenance, purges by age, and resets exactly operation
       actorName: 'الدعم',
     },
   });
+  const cost = await db.cashMovement.create({
+    data: {
+      createdAt: now,
+      requestKey: '3f1c9a52-6a0e-4c57-9d0b-1f2e3d4c5b6b',
+      type: 'SITE_COST',
+      amount: '10',
+      fromTreasuryId: treasury.id,
+      note: 'أسمنت',
+      actorId: rootId,
+      actorName: 'الدعم',
+      siteCost: {
+        create: {
+          siteId: (await db.site.findFirstOrThrow()).id,
+          description: 'أسمنت',
+          spentOn: now,
+          items: {
+            create: {
+              lineNo: 1,
+              catalogItemId,
+              name: 'أسمنت',
+              unitName: 'شيكارة',
+              quantity: '1',
+              lineTotal: '10',
+            },
+          },
+          images: {
+            create: {
+              thumbKey: 'site-costs/1/a-thumb.webp',
+              displayKey: 'site-costs/1/a-display.webp',
+              width: 1,
+              height: 1,
+            },
+          },
+        },
+      },
+    },
+  });
+  expect(cost.id).toBeGreaterThan(0);
   const initialCounts = await operationalCounts();
   const maintenanceCount = () =>
     db.auditLog.count({ where: { action: { startsWith: 'maintenance.' } } });

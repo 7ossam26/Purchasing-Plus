@@ -10,6 +10,12 @@ export async function supportPassword(tx: Tx, id: number) {
   return user.passwordHash;
 }
 
+export function costImageKeys(tx: Tx) {
+  return tx.siteCostImage.findMany({
+    select: { thumbKey: true, displayKey: true },
+  });
+}
+
 export async function resetOperationalData(tx: Tx) {
   // RESTRICT makes new foreign-key dependencies fail closed. Keep identities
   // monotonic so old audit references and live notification cursors stay unique.
@@ -17,7 +23,8 @@ export async function resetOperationalData(tx: Tx) {
     TRUNCATE TABLE "Request", "RequestItem", "RfqBatch", "RfqBatchItem",
       "RfqBatchSupplier", "PricingRound", "PricingRoundItem", "SupplyOrder",
       "SupplyOrderItem", "Receipt", "ReceiptLine", "RequestEvent", "Notification",
-      "CatalogItemPrice", "RequestNumberSequence", "CashMovement"
+      "CatalogItemPrice", "RequestNumberSequence", "CashMovement",
+      "SiteCost", "SiteCostItem", "SiteCostImage"
     CONTINUE IDENTITY RESTRICT
   `);
 }

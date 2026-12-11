@@ -1,6 +1,6 @@
 # 04 — Catalog, master data and images
 
-«التكويدات» is the master-data hub (DESIGN_SYSTEM §6 A). Its tiles: الأصناف (the catalog explorer), الفئات والمجموعات, الخصائص, الوحدات, الموردين, المواقع. Each tile appears only with its `.view` permission.
+«التكويدات» is the master-data hub (DESIGN_SYSTEM §6 A). Its tiles: الأصناف (the catalog explorer), الفئات والمجموعات, الخصائص, الوحدات, الموردين, المواقع, أنواع المصاريف (spec 12). Each tile appears only with its `.view` permission.
 
 ## Catalog tree
 

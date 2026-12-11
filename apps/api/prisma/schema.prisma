@@ -411,6 +411,7 @@ model Site {
   isActive  Boolean    @default(true)
   users     UserSite[]
   requests  Request[]
+  costs     SiteCost[]
 }
 
 model Settings {
@@ -529,6 +530,7 @@ model CatalogItem {
   prices          CatalogItemPrice[]
   images          CatalogItemImage[]
   requestItems    RequestItem[]
+  costLines       SiteCostItem[]
 
   @@index([nodeId, name, id])
   @@index([unitId])
@@ -679,6 +681,7 @@ enum CashMovementType {
   CUSTODY_RETURN
   CUSTODY_PAYOUT
   REVERSAL
+  SITE_COST
 }
 
 // Append-only money ledger. Balances are sums of these rows and are never stored. Each side is a
@@ -704,10 +707,68 @@ model CashMovement {
   reversesId      Int?             @unique
   reverses        CashMovement?    @relation("CashReversal", fields: [reversesId], references: [id], onDelete: Restrict)
   reversedBy      CashMovement?    @relation("CashReversal")
+  siteCost        SiteCost?
 
   @@index([fromTreasuryId, id])
   @@index([toTreasuryId, id])
   @@index([fromCustodianId, id])
   @@index([toCustodianId, id])
   @@index([actorId])
+}
+
+model ExpenseType {
+  id        Int        @id @default(autoincrement())
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  name      String     @unique
+  isActive  Boolean    @default(true)
+  costs     SiteCost[]
+}
+
+// What a site-cost movement was spent on. The amount, the payer and the recorder live on the
+// movement, so a cost is void exactly when its movement has been reversed.
+model SiteCost {
+  id          Int             @id @default(autoincrement())
+  movementId  Int             @unique
+  movement    CashMovement    @relation(fields: [movementId], references: [id], onDelete: Restrict)
+  siteId      Int
+  site        Site            @relation(fields: [siteId], references: [id], onDelete: Restrict)
+  // NULL means materials, a direct purchase.
+  typeId      Int?
+  type        ExpenseType?    @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  description String
+  spentOn     DateTime        @db.Date
+  items       SiteCostItem[]
+  images      SiteCostImage[]
+
+  @@index([siteId, spentOn(sort: Desc), id(sort: Desc)])
+  @@index([typeId])
+}
+
+model SiteCostItem {
+  costId        Int
+  cost          SiteCost    @relation(fields: [costId], references: [id], onDelete: Restrict)
+  lineNo        Int
+  catalogItemId Int
+  catalogItem   CatalogItem @relation(fields: [catalogItemId], references: [id], onDelete: Restrict)
+  name          String
+  unitName      String
+  quantity      Decimal     @db.Decimal(14, 2)
+  lineTotal     Decimal     @db.Decimal(14, 2)
+
+  @@id([costId, lineNo])
+  @@index([catalogItemId])
+}
+
+model SiteCostImage {
+  id         Int      @id @default(autoincrement())
+  createdAt  DateTime @default(now())
+  costId     Int
+  cost       SiteCost @relation(fields: [costId], references: [id], onDelete: Restrict)
+  thumbKey   String   @unique
+  displayKey String   @unique
+  width      Int
+  height     Int
+
+  @@index([costId, id])
 }

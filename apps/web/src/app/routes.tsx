@@ -70,6 +70,13 @@ const modulePages: Partial<Record<string, RouteObject['lazy']>> = {
   custodies: async () => ({
     Component: (await import('../pages/finance/custodies.js')).CustodiesPage,
   }),
+  directPurchases: async () => ({
+    Component: (await import('../pages/procurement/direct.js'))
+      .DirectPurchasesPage,
+  }),
+  siteCosts: async () => ({
+    Component: (await import('../pages/sites/costs.js')).SiteCostsPage,
+  }),
   masterData: async () => ({
     Component: (await import('../pages/master-data/hub.js')).MasterDataPage,
   }),
@@ -80,6 +87,9 @@ const childPages: Partial<Record<string, RouteObject['lazy']>> = {
   }),
   'custodies/:userId': async () => ({
     Component: (await import('../pages/finance/custodies.js')).CustodyPage,
+  }),
+  'siteCosts/:siteId': async () => ({
+    Component: (await import('../pages/sites/costs.js')).SiteCostPage,
   }),
   'roles/new': async () => ({
     Component: (await import('../pages/admin/role-editor.js')).NewRolePage,
@@ -405,6 +415,20 @@ const masterDataRoutes: RouteObject[] = [
                 lazy: async () => ({
                   Component: (await import('../pages/master-data/units.js'))
                     .UnitsPage,
+                }),
+              },
+            ],
+          },
+          {
+            path: '/master-data/expense-types',
+            element: <ProtectedRoute anyOf={['expenseTypes.view']} />,
+            children: [
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (
+                    await import('../pages/master-data/expense-types.js')
+                  ).ExpenseTypesPage,
                 }),
               },
             ],

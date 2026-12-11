@@ -20,6 +20,7 @@ Built in P21. Section «الخزن والعهدات» of spec 10. Rules agreed w
 | `CUSTODY_HANDOVER` تسليم عهدة | treasury | person |
 | `CUSTODY_RETURN` تصفية, the person returns the remainder | person | treasury |
 | `CUSTODY_PAYOUT` تصفية, the company pays the difference | treasury | person |
+| `SITE_COST` شراء مباشر or مصروف موقع (spec 12) | treasury or person | — |
 | `REVERSAL` عكس حركة | the original's destination | the original's source |
 
 Deposits and withdrawals require a «البيان» that says where the money came from or went.
@@ -35,7 +36,7 @@ Deposits and withdrawals require a «البيان» that says where the money ca
 - **Handover (تسليم).** The accountant picks the person, the treasury and the amount. The money leaves the treasury and enters the عهدة in the same movement.
 - **Settlement (تصفية).** Brings the عهدة to zero through a treasury the accountant picks: the person returns what they hold, or is paid what they are owed. The request carries the balance shown on screen and is refused if it has changed since.
 - A stopped account can't receive a handover. Its عهدة can still be settled.
-- Spending from a عهدة arrives with direct purchases (P22).
+- A عهدة is spent on sites through direct purchases and site costs (spec 12).
 
 ## Permissions
 

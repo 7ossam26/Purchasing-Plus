@@ -35,13 +35,18 @@ const resources = [
   'units',
   'suppliers',
   'sites',
+  'expenseTypes',
 ] as const;
 const views = resources.map((k) => `${k}.view` as const);
 const plannedViews = modules
   .filter((item) => item.planned)
   .flatMap((item) => item.anyOf);
 // Money keys follow the job: accounting moves it, the owner sees it, field staff see their own عهدة.
-const cashViews: PermissionKey[] = ['treasuries.view', 'custodies.viewAll'];
+const cashViews: PermissionKey[] = [
+  'treasuries.view',
+  'custodies.viewAll',
+  'siteCosts.view',
+];
 const changes: PermissionKey[] = [
   'requests.pause',
   'requests.editWhilePaused',
@@ -67,12 +72,21 @@ export const seeds: {
       'receipt.record',
       'items.resolveExternally',
       'custodies.view',
+      'directPurchases.view',
     ],
   },
   {
     name: 'مدير الموقع',
     siteScope: 'ASSIGNED',
-    keys: [...read, ...changes, ...reports, 'records.view', 'custodies.view'],
+    keys: [
+      ...read,
+      ...changes,
+      ...reports,
+      'records.view',
+      'custodies.view',
+      'directPurchases.view',
+      'siteCosts.view',
+    ],
   },
   {
     name: 'مسؤول المشتريات',
@@ -88,6 +102,7 @@ export const seeds: {
       'suppliers.view',
       'records.view',
       'custodies.view',
+      'directPurchases.view',
     ],
   },
   {
@@ -105,6 +120,7 @@ export const seeds: {
       'treasuries.reverse',
       'custodies.handOver',
       'custodies.settle',
+      'siteCosts.record',
     ],
   },
   {

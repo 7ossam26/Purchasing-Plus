@@ -73,7 +73,7 @@ describe('planned screens', () => {
   });
   const planned = modules.filter((item) => item.planned);
   it('each have their own grantable key and say what they will hold', () => {
-    expect(planned).toHaveLength(7);
+    expect(planned).toHaveLength(5);
     const keys = planned.flatMap((item) => item.anyOf);
     expect(new Set(keys).size).toBe(planned.length);
     for (const key of keys)

@@ -31,7 +31,8 @@ export interface StorageDriver {
   delete(key: string): Promise<void>;
   url(key: string): Promise<string>;
 }
-const keyPattern = /^catalog\/[1-9]\d*\/[a-f0-9-]{36}-(?:thumb|display)\.webp$/;
+const keyPattern =
+  /^(?:catalog|site-costs)\/[1-9]\d*\/[a-f0-9-]{36}-(?:thumb|display)\.webp$/;
 function validate(key: string) {
   if (!keyPattern.test(key)) throw missing();
 }

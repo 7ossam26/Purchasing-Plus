@@ -116,7 +116,7 @@ beforeAll(async () => {
 // Accounts stay signed in: the login route is rate limited.
 beforeEach(async () => {
   await db.$executeRaw(
-    Prisma.sql`TRUNCATE TABLE "Treasury", "CashMovement", "AuditLog"`,
+    Prisma.sql`TRUNCATE TABLE "Treasury", "CashMovement", "SiteCost", "SiteCostItem", "SiteCostImage", "AuditLog"`,
   );
   await db.user.updateMany({ data: { isActive: true } });
 });

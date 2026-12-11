@@ -28,11 +28,16 @@ export type FormProps<Row> = {
   onBusy: (busy: boolean) => void;
   onSaved: (another: boolean) => Promise<void>;
 };
-type Area = 'attributes' | 'units' | 'suppliers';
+type Area = 'attributes' | 'units' | 'suppliers' | 'expenseTypes';
 const permissions = {
   attributes: ['attributes.create', 'attributes.edit', 'attributes.delete'],
   units: ['units.create', 'units.edit', 'units.delete'],
   suppliers: ['suppliers.create', 'suppliers.edit', 'suppliers.delete'],
+  expenseTypes: [
+    'expenseTypes.create',
+    'expenseTypes.edit',
+    'expenseTypes.delete',
+  ],
 } as const satisfies Record<Area, readonly PermissionKey[]>;
 export const recordName: TableColumn<NamedRecord> = {
   id: 'name',

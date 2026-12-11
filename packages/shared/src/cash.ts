@@ -16,6 +16,7 @@ export const cashMovementTypes = [
   'CUSTODY_HANDOVER',
   'CUSTODY_RETURN',
   'CUSTODY_PAYOUT',
+  'SITE_COST',
   'REVERSAL',
 ] as const;
 export type CashMovementType = (typeof cashMovementTypes)[number];
@@ -25,10 +26,11 @@ const text = z
   .trim()
   .max(500)
   .refine((value) => !value.includes('\0'));
+export const cashNote = text;
 const requiredNote = text.pipe(z.string().min(1));
 const optionalNote = text.default('');
 // One key per opened form. Sending it again returns the first result instead of moving money twice.
-const requestKey = z.uuid();
+export const requestKey = z.uuid();
 const name = z.string().trim().min(1).max(200);
 
 export const createTreasury = z.strictObject({

@@ -24,6 +24,7 @@ export interface CashMovement {
   actorName: string;
   from: CashParty | null;
   to: CashParty | null;
+  siteCost: { siteName: string; typeName: string | null } | null;
   reversesId: number | null;
   reversedById: number | null;
   canReverse: boolean;
@@ -94,8 +95,12 @@ export const cashApi = {
   settle: (userId: number, body: object) =>
     post<CashMovement>('/custodies/' + userId + '/settlements', body),
 };
+/** Costs and balances change together: every cost moves cash, and a reversal voids the cost. */
 export const invalidateCash = (client: QueryClient) =>
-  client.invalidateQueries({ queryKey: cashKey });
+  Promise.all([
+    client.invalidateQueries({ queryKey: cashKey }),
+    client.invalidateQueries({ queryKey: ['site-costs'] }),
+  ]);
 
 /** A v4 UUID. `crypto.randomUUID` is missing on plain-HTTP origins, such as a phone on the LAN. */
 export function newRequestKey() {

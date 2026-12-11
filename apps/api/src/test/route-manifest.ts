@@ -80,6 +80,28 @@ add(
 );
 add('post', '/custodies/:id/handovers', 'custodies.handOver');
 add('post', '/custodies/:id/settlements', 'custodies.settle');
+add(
+  'get',
+  '/direct-purchases /direct-purchases/options',
+  'directPurchases.view',
+);
+add(
+  'post',
+  '/direct-purchases /direct-purchases/:id/images',
+  'directPurchases.view',
+);
+add(
+  'get',
+  '/site-costs/sites /site-costs/sites/:id /site-costs/sites/:id/entries',
+  'siteCosts.view',
+);
+add('get', '/site-costs/options /site-costs/people', 'siteCosts.record');
+add('post', '/site-costs /site-costs/:id/images', 'siteCosts.record');
+add('get', '/expense-types', 'expenseTypes.view');
+add('post', '/expense-types', 'expenseTypes.create');
+add('patch', '/expense-types/:id', 'expenseTypes.edit');
+add('post', '/expense-types/:id/deactivate', 'expenseTypes.delete');
+add('delete', '/expense-types/:id', 'expenseTypes.delete');
 add('get', '/suppliers/category-choices', 'suppliers.view', [
   'suppliers.create',
   'suppliers.edit',

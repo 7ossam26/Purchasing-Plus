@@ -9,6 +9,12 @@ const movementInclude = {
   fromCustodian: party,
   toCustodian: party,
   reversedBy: { select: { id: true } },
+  siteCost: {
+    select: {
+      site: { select: { name: true } },
+      type: { select: { name: true } },
+    },
+  },
 } satisfies Prisma.CashMovementInclude;
 export type MovementRow = Prisma.CashMovementGetPayload<{
   include: typeof movementInclude;

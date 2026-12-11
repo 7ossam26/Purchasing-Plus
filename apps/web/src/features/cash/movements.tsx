@@ -1,5 +1,5 @@
 import { formatDateTime } from '@purchasing-plus/shared';
-import { cashUi as copy } from '@purchasing-plus/shared/i18n/ar';
+import { cashUi as copy, costUi } from '@purchasing-plus/shared/i18n/ar';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
 
@@ -20,7 +20,7 @@ import { ReverseDialog } from './forms.js';
 
 /** What happened, worded from the side of the account whose log is open. */
 function describe(
-  { type, from, to, reversesId }: CashMovement,
+  { type, from, to, siteCost, reversesId }: CashMovement,
   side: CashAccount['kind'],
   into: boolean,
 ) {
@@ -41,6 +41,11 @@ function describe(
         : copy.types.returnedTo(other);
     case 'CUSTODY_PAYOUT':
       return treasury ? copy.types.paidOut(other) : copy.types.paidFrom(other);
+    case 'SITE_COST':
+      return copy.types.siteCost(
+        siteCost?.typeName ?? costUi.direct,
+        siteCost?.siteName ?? '',
+      );
     case 'REVERSAL':
       return copy.types.reversal(String(reversesId));
     default:
@@ -136,7 +141,7 @@ export function MovementLog({
       </LoadRecord>
       {reversing && (
         <ReverseDialog
-          movement={reversing}
+          movementId={reversing.id}
           onClose={() => setReversing(undefined)}
         />
       )}

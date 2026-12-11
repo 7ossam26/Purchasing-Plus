@@ -1,9 +1,15 @@
-import { admin, ar, masterData as copy } from '@purchasing-plus/shared/i18n/ar';
+import {
+  admin,
+  ar,
+  costUi,
+  masterData as copy,
+} from '@purchasing-plus/shared/i18n/ar';
 import type { PermissionKey } from '@purchasing-plus/shared/permissions';
 import {
   FolderTree,
   MapPin,
   Package,
+  Receipt,
   Ruler,
   SlidersHorizontal,
   Truck,
@@ -49,6 +55,13 @@ const tiles = [
     MapPin,
     admin.sites,
     copy.sitesDescription,
+  ],
+  [
+    'expenseTypes.view',
+    '/master-data/expense-types',
+    Receipt,
+    costUi.expenseTypes,
+    costUi.expenseTypesDescription,
   ],
 ] as const satisfies readonly (readonly [
   PermissionKey,

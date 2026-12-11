@@ -31,6 +31,7 @@ const handover: CashMovement = {
   actorName: 'المحاسب',
   from: { kind: 'treasury', id: office.id, name: office.name },
   to: { kind: 'custody', id: engineer.id, name: engineer.name },
+  siteCost: null,
   reversesId: null,
   reversedById: null,
   canReverse: true,

@@ -32,6 +32,11 @@ import { inbox } from './modules/inbox/routes.js';
 import { reports } from './modules/reports/routes.js';
 import { requests } from './modules/requests/routes.js';
 import { settings } from './modules/settings/routes.js';
+import {
+  directPurchases,
+  expenseTypes,
+  siteCosts,
+} from './modules/site-costs/routes.js';
 import { suppliers } from './modules/suppliers/routes.js';
 import { units } from './modules/units/routes.js';
 
@@ -100,6 +105,9 @@ export function createApp({
   app.use('/api/v1/units', units);
   app.use('/api/v1/treasuries', treasuries);
   app.use('/api/v1/custodies', custodies);
+  app.use('/api/v1/direct-purchases', directPurchases);
+  app.use('/api/v1/site-costs', siteCosts);
+  app.use('/api/v1/expense-types', expenseTypes);
   app.use('/api/v1/requests', requests);
   app.get('/api/health', async (_request, response) => {
     response.set('Cache-Control', 'no-store');

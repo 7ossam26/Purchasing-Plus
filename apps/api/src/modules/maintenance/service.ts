@@ -13,10 +13,14 @@ import { auditBatch, auditSnapshot, type AuditReader } from '../access/repo.js';
 import { rebuildSearchText } from '../catalog/repo.js';
 import { purgeNotifications } from '../events/repo.js';
 
-import { resetOperationalData, supportPassword } from './repo.js';
+import {
+  costImageKeys,
+  resetOperationalData,
+  supportPassword,
+} from './repo.js';
 
 export async function runMaintenance(
-  { tx, viewer, now, audit }: Context,
+  { tx, req, viewer, now, audit, onCommit }: Context,
   action: MaintenanceAction,
   { phrase, password }: MaintenanceConfirmation,
 ) {
@@ -39,7 +43,20 @@ export async function runMaintenance(
   if (action === 'purge-notifications')
     result = await purgeNotifications(tx, now);
   if (action === 'rebuild-catalog-search') result = await rebuildSearchText(tx);
-  if (action === 'reset-operational-data') await resetOperationalData(tx);
+  if (action === 'reset-operational-data') {
+    const images = await costImageKeys(tx);
+    await resetOperationalData(tx);
+    // Best effort: a leftover file is unreachable once its row is gone.
+    onCommit(() =>
+      Promise.allSettled(
+        images.flatMap(({ thumbKey, displayKey }) =>
+          [thumbKey, displayKey].map((key) =>
+            req.app.locals.storage.delete(key),
+          ),
+        ),
+      ),
+    );
+  }
   await audit('maintenance.' + action, 'System', null, null, result);
   return { result };
 }

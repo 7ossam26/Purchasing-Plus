@@ -39,15 +39,15 @@ Reasoning effort: **High** for logic-heavy phases, **Medium** for the rest. Don'
 
 ## ERP phases (from 2026-12-11)
 
-The structure and the agreed rules are in `docs/spec/10-erp-structure.md`. Settle a phase's open questions there before starting it.
+The structure and the agreed rules are in `docs/spec/10-erp-structure.md`. It also holds the owner's decisions for each coming phase.
 
 | # | Phase | Status |
 |---|---|---|
 | P20 | Section tree, hubs, planned screens and their permission keys | Built |
 | P21 | Treasuries and عهدات | Built |
-| P22 | Direct purchases and site costs | Planned |
+| P22 | Direct purchases and site costs | Built |
 | P23 | Supply agreements, purchase invoices and supplier accounts | Planned |
-| P24 | Supply and install, contractor statements | Planned |
+| P24 | Supply and install, contractor statements | Postponed by the owner |
 | P25 | Stock and transfers with confirmed receipt | Planned |
 | P26 | Site reports | Planned |
 

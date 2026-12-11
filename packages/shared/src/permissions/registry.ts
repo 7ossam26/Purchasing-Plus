@@ -78,8 +78,30 @@ const definitions = {
     'فتح شاشة مستخلصات الموردين والمقاولين',
     [],
   ),
-  'treasuries.view': entry('الحسابات', 'فتح شاشة الخزن', []),
-  'custodies.view': entry('الحسابات', 'فتح شاشة العهدات', []),
+  'treasuries.view': entry('الحسابات', 'رؤية الخزن وأرصدتها وحركاتها', []),
+  'treasuries.manage': entry('الحسابات', 'إضافة الخزن وتعديلها وإيقافها', [
+    'treasuries.view',
+  ]),
+  'treasuries.move': entry('الحسابات', 'الإيداع والسحب والتحويل بين الخزن', [
+    'treasuries.view',
+  ]),
+  'treasuries.reverse': entry('الحسابات', 'عكس حركة مالية اتسجلت غلط', [
+    'treasuries.view',
+  ]),
+  'custodies.view': entry('الحسابات', 'فتح شاشة العهدات ورؤية عهدته هو', []),
+  'custodies.viewAll': entry('الحسابات', 'رؤية عهدات كل الناس', [
+    'custodies.view',
+  ]),
+  'custodies.handOver': entry('الحسابات', 'تسليم عهدة', [
+    'custodies.view',
+    'custodies.viewAll',
+    'treasuries.view',
+  ]),
+  'custodies.settle': entry('الحسابات', 'تصفية عهدة', [
+    'custodies.view',
+    'custodies.viewAll',
+    'treasuries.view',
+  ]),
   'siteCosts.view': entry('الحسابات', 'فتح شاشة مصاريف وتقارير المواقع', []),
   'receipt.record': entry('الاستلام', 'تسجيل الاستلام', ['requests.view']),
   'items.resolveExternally': entry('الاستلام', 'تعليم بند «اتحل من المهندس»', [

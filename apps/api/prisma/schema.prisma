@@ -349,6 +349,9 @@ model User {
   rfqSent          RfqBatchSupplier[]
   pricingSubmitted PricingRound[]     @relation("PricingSubmitter")
   pricingDecided   PricingRound[]     @relation("PricingDecider")
+  custodyIn        CashMovement[]     @relation("CashToCustodian")
+  custodyOut       CashMovement[]     @relation("CashFromCustodian")
+  cashRecorded     CashMovement[]     @relation("CashActor")
 
   @@index([roleId])
   @@index([isActive, id])
@@ -655,4 +658,56 @@ model CatalogItemImage {
   pendingDelete Boolean     @default(false)
 
   @@index([itemId, sortOrder, id])
+}
+
+model Treasury {
+  id        Int            @id @default(autoincrement())
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  name      String         @unique
+  isActive  Boolean        @default(true)
+  moneyIn   CashMovement[] @relation("CashToTreasury")
+  moneyOut  CashMovement[] @relation("CashFromTreasury")
+}
+
+enum CashMovementType {
+  OPENING
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER
+  CUSTODY_HANDOVER
+  CUSTODY_RETURN
+  CUSTODY_PAYOUT
+  REVERSAL
+}
+
+// Append-only money ledger. Balances are sums of these rows and are never stored. Each side is a
+// treasury, a custodian (a user holding a عهدة) or empty when money enters or leaves the company.
+model CashMovement {
+  id              Int              @id @default(autoincrement())
+  createdAt       DateTime
+  requestKey      String           @unique @db.Uuid
+  type            CashMovementType
+  amount          Decimal          @db.Decimal(14, 2)
+  fromTreasuryId  Int?
+  fromTreasury    Treasury?        @relation("CashFromTreasury", fields: [fromTreasuryId], references: [id], onDelete: Restrict)
+  toTreasuryId    Int?
+  toTreasury      Treasury?        @relation("CashToTreasury", fields: [toTreasuryId], references: [id], onDelete: Restrict)
+  fromCustodianId Int?
+  fromCustodian   User?            @relation("CashFromCustodian", fields: [fromCustodianId], references: [id], onDelete: Restrict)
+  toCustodianId   Int?
+  toCustodian     User?            @relation("CashToCustodian", fields: [toCustodianId], references: [id], onDelete: Restrict)
+  note            String
+  actorId         Int
+  actor           User             @relation("CashActor", fields: [actorId], references: [id], onDelete: Restrict)
+  actorName       String
+  reversesId      Int?             @unique
+  reverses        CashMovement?    @relation("CashReversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy      CashMovement?    @relation("CashReversal")
+
+  @@index([fromTreasuryId, id])
+  @@index([toTreasuryId, id])
+  @@index([fromCustodianId, id])
+  @@index([toCustodianId, id])
+  @@index([actorId])
 }

@@ -20,8 +20,8 @@ The user opens the system, picks a section, then keeps choosing until reaching a
 | └ نقل وتأكيد استلام | Transfers between places | `/inventory/transfers` | planned |
 | **مستخلصات الموردين والمقاولين** | Invoices, payments and balances | `/supplier-accounts` | planned |
 | **الخزن والعهدات** | | `/finance` | hub |
-| ├ الخزن | Company cash accounts | `/finance/treasuries` | planned |
-| └ العهدات | Cash held by a person | `/finance/custodies` | planned |
+| ├ الخزن | Company cash accounts (spec 11) | `/finance/treasuries` | working |
+| └ العهدات | Cash held by a person (spec 11) | `/finance/custodies` | working |
 | **المواقع** | | `/sites` | hub |
 | ├ بيانات المواقع | The sites record manager | `/master-data/sites` | working |
 | └ مصاريف وتقارير المواقع | Cost per site | `/sites/costs` | planned |
@@ -41,7 +41,7 @@ Rules:
 
 ## Agreed business rules
 
-These guide the later phases. Nothing below is implemented by P20.
+These guide the phases. P20 implements none of them. الخزن والعهدات were built in P21 (spec 11).
 
 - **Three ways to buy.** شراء خامة is usually paid in full, but not always. توريد and توريد وتركيب are paid in parts against a running supplier account, following ERP-V2's supplier accounts.
 - **شراء مباشر.** A person, such as a site engineer, buys without submitting a request. The amount is deducted from that person's عهدة and counted as a cost of the site.
@@ -51,6 +51,8 @@ These guide the later phases. Nothing below is implemented by P20.
 - **الخزن والعهدات.** Every movement of money goes through a treasury or a عهدة. Decided on 2026-12-11:
   - A عهدة can go negative: a person may spend more than they hold, and the company then owes them the difference.
   - The accountant hands over a عهدة and picks the treasury it comes from. The amount leaves that treasury and is added to the person's عهدة. In code this is a permission key, never a role name (AC-1).
+  - The accountant also settles it. What the person still holds returns to a treasury the accountant picks, and a negative عهدة is paid from one.
+  - A treasury can't go below zero.
 - **المخزون.** A place is a store, an office or a site. A transfer is not complete until the receiver confirms it. A site is the last stop: goods confirmed there have arrived for good.
 - **المواقع.** Each site shows what was spent on it and its own reports.
 
@@ -58,7 +60,6 @@ These guide the later phases. Nothing below is implemented by P20.
 
 | Phase | Covers | To settle first |
 |---|---|---|
-| P21 | Treasuries and عهدات | Who settles a عهدة, and does the remainder return to the treasury it came from? |
 | P22 | Direct purchases and site costs | Does a direct purchase need approval or a photo of the invoice? |
 | P23 | Supply agreements, invoices, supplier accounts | Are opening balances needed, as in ERP-V2? Does a طلبية create its invoice automatically? |
 | P24 | توريد وتركيب and contractor statements | Is a contractor a kind of supplier or a separate record? |

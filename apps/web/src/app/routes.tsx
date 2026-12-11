@@ -64,11 +64,23 @@ const modulePages: Partial<Record<string, RouteObject['lazy']>> = {
   sites: async () => ({
     Component: (await import('../pages/admin/sites.js')).SitesPage,
   }),
+  treasuries: async () => ({
+    Component: (await import('../pages/finance/treasuries.js')).TreasuriesPage,
+  }),
+  custodies: async () => ({
+    Component: (await import('../pages/finance/custodies.js')).CustodiesPage,
+  }),
   masterData: async () => ({
     Component: (await import('../pages/master-data/hub.js')).MasterDataPage,
   }),
 };
 const childPages: Partial<Record<string, RouteObject['lazy']>> = {
+  'treasuries/:treasuryId': async () => ({
+    Component: (await import('../pages/finance/treasuries.js')).TreasuryPage,
+  }),
+  'custodies/:userId': async () => ({
+    Component: (await import('../pages/finance/custodies.js')).CustodyPage,
+  }),
   'roles/new': async () => ({
     Component: (await import('../pages/admin/role-editor.js')).NewRolePage,
   }),

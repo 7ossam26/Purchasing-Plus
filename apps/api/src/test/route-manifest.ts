@@ -62,6 +62,24 @@ for (const area of ['sites', 'attributes', 'units', 'suppliers'] as const) {
     add('post', root + '/:id/deactivate', `${area}.delete`);
   }
 }
+add(
+  'get',
+  '/treasuries /treasuries/:id /treasuries/:id/movements',
+  'treasuries.view',
+);
+add('post', '/treasuries', 'treasuries.manage');
+add('patch', '/treasuries/:id', 'treasuries.manage');
+add('post', '/treasuries/movements', 'treasuries.move');
+add('post', '/treasuries/movements/:id/reverse', 'treasuries.reverse');
+add('get', '/custodies', 'custodies.viewAll');
+add('get', '/custodies/people', 'custodies.handOver');
+add(
+  'get',
+  '/custodies/me /custodies/me/movements /custodies/:id /custodies/:id/movements',
+  'custodies.view',
+);
+add('post', '/custodies/:id/handovers', 'custodies.handOver');
+add('post', '/custodies/:id/settlements', 'custodies.settle');
 add('get', '/suppliers/category-choices', 'suppliers.view', [
   'suppliers.create',
   'suppliers.edit',

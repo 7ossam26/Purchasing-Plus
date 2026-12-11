@@ -367,6 +367,7 @@ it('confirms and audits maintenance, purges by age, and resets exactly operation
       db.notification.count(),
       db.catalogItemPrice.count(),
       db.requestNumberSequence.count(),
+      db.cashMovement.count(),
     ]);
   const preserved = () =>
     Promise.all([
@@ -385,7 +386,21 @@ it('confirms and audits maintenance, purges by age, and resets exactly operation
       db.supplier.findMany(),
       db.supplierCategory.findMany(),
       db.codeSequence.findMany(),
+      db.treasury.findMany(),
     ]);
+  const treasury = await db.treasury.create({ data: { name: 'المكتب' } });
+  await db.cashMovement.create({
+    data: {
+      createdAt: now,
+      requestKey: '3f1c9a52-6a0e-4c57-9d0b-1f2e3d4c5b6a',
+      type: 'OPENING',
+      amount: '100',
+      toTreasuryId: treasury.id,
+      note: '',
+      actorId: rootId,
+      actorName: 'الدعم',
+    },
+  });
   const initialCounts = await operationalCounts();
   const maintenanceCount = () =>
     db.auditLog.count({ where: { action: { startsWith: 'maintenance.' } } });

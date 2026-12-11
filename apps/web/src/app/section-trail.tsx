@@ -3,10 +3,14 @@ import { sectionTrail } from '@purchasing-plus/shared/permissions';
 import { ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
 
-/** Where the page at `path` sits in the section tree, with a way back to each parent hub. */
-export function SectionTrail({ path }: { path: string }) {
-  const trail = sectionTrail(path);
-  if (!trail.length) return null;
+/**
+ * Where the page at `path` sits in the section tree, with a way back to each parent hub.
+ * `leaf` names one record opened below that page, which then becomes a link too.
+ */
+export function SectionTrail({ path, leaf }: { path: string; leaf?: string }) {
+  const nodes = sectionTrail(path);
+  if (!nodes.length) return null;
+  const trail = leaf ? [...nodes, { path: '', label: leaf }] : nodes;
   const current = trail.at(-1)!;
   return (
     <nav aria-label={copy.trail}>

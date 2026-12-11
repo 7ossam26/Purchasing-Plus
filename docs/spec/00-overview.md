@@ -61,7 +61,7 @@ Roles are created in the role editor, never in code (see `01-access-control.md`)
 
 Printing and PDFs; uploading supplier quotes and OCR; automatic WhatsApp sending (Business API); images sent to suppliers; budgets; comments on requests; sound or browser-push notifications; importing users; multi-company tenancy.
 
-Supplier accounts and payments, treasuries and stock were out of scope for v1. They are now planned sections (`10-erp-structure.md`).
+Supplier accounts and payments, treasuries and stock were out of scope for v1. Treasuries and عهدات are built (`11-treasuries-and-custodies.md`). The others are planned sections (`10-erp-structure.md`).
 
 ## Spec index
 
@@ -77,3 +77,4 @@ Supplier accounts and payments, treasuries and stock were out of scope for v1. T
 | `08-architecture.md` | Stack, repo layout, API conventions, testing, deployment, security |
 | `09-assumptions.md` | Decisions made where the answers were silent |
 | `10-erp-structure.md` | The section tree, agreed ERP rules, planned sections and their open questions |
+| `11-treasuries-and-custodies.md` | The cash ledger, treasuries, عهدات, their permissions and API |

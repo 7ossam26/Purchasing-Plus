@@ -82,11 +82,13 @@ One key per screen of `10-erp-structure.md`. None requires another key. Keys for
 | المخزون | `stock.view` | فتح شاشة الأرصدة والأماكن |
 | المخزون | `stockTransfers.view` | فتح شاشة النقل وتأكيد الاستلام |
 | الحسابات | `supplierAccounts.view` | فتح شاشة مستخلصات الموردين والمقاولين |
-| الحسابات | `treasuries.view` | فتح شاشة الخزن |
-| الحسابات | `custodies.view` | فتح شاشة العهدات |
 | الحسابات | `siteCosts.view` | فتح شاشة مصاريف وتقارير المواقع |
 
 Existing roles receive none of them automatically (AC-4). Because of AC-14, a superadmin grants them to the client's admin role first; that admin can then pass them on.
+
+### الخزن والعهدات
+
+`treasuries.view`, `.manage`, `.move`, `.reverse` and `custodies.view`, `.viewAll`, `.handOver`, `.settle`. Spec 11 lists what each allows and requires.
 
 ### الاستلام
 | Key | Label | Requires |
@@ -146,12 +148,12 @@ Create once, only if the roles table is empty. Afterwards the code never referen
 
 | Role | Scope | Keys |
 |---|---|---|
-| مهندس الموقع | ASSIGNED | requests.view, create, pause, editWhilePaused, viewTimeline, viewPrices, viewSupplierNames; receipt.record; items.resolveExternally; catalog.view |
-| مدير الموقع | ASSIGNED | requests.view, approve, reject, returnForEdit, raiseUrgency, editQuantities, pause, editWhilePaused, viewTimeline, viewPrices, viewSupplierNames; catalog.view; reports.* except userActivity; records.view |
-| مسؤول المشتريات | ALL | requests.view, viewTimeline, viewPrices, viewSupplierNames; purchasing.*; items.resolveExternally; catalog.view; suppliers.view; records.view |
-| المحاسب | ALL | requests.view, viewTimeline, viewPrices, viewSupplierNames; reports.*; records.view; reports.export (follows every request, approves nothing) |
-| صاحب الشركة | ALL | every non-✱ key under الطلبات, الاستلام, التقارير; masterData.view and all `*.view`, planned screens included |
-| مدير النظام | ALL | users.*, roles.*, settings.manage, data.*, masterData.view and every master-data key, requests.view, records.view, every planned screen's `.view` |
+| مهندس الموقع | ASSIGNED | requests.view, create, pause, editWhilePaused, viewTimeline, viewPrices, viewSupplierNames; receipt.record; items.resolveExternally; catalog.view; custodies.view |
+| مدير الموقع | ASSIGNED | requests.view, approve, reject, returnForEdit, raiseUrgency, editQuantities, pause, editWhilePaused, viewTimeline, viewPrices, viewSupplierNames; catalog.view; reports.* except userActivity; records.view; custodies.view |
+| مسؤول المشتريات | ALL | requests.view, viewTimeline, viewPrices, viewSupplierNames; purchasing.*; items.resolveExternally; catalog.view; suppliers.view; records.view; custodies.view |
+| المحاسب | ALL | requests.view, viewTimeline, viewPrices, viewSupplierNames; reports.*; records.view; reports.export (follows every request, approves nothing); every treasuries.* and custodies.* key |
+| صاحب الشركة | ALL | every non-✱ key under الطلبات, الاستلام, التقارير; masterData.view and all `*.view`, planned screens included; custodies.viewAll |
+| مدير النظام | ALL | users.*, roles.*, settings.manage, data.*, masterData.view and every master-data key, requests.view, records.view, every planned screen's `.view`. Holds no money keys |
 
 Also seed the five categories with suggested prefixes (كهربا ELC، صحي PLM، سيراميك CER، دهانات PNT، أوكر ومقابض HDW), a starter unit list (قطعة، متر، م²، م³، كرتونة، شيكارة، لتر، جالون، لفة، طقم، كيلو), and default settings.
 

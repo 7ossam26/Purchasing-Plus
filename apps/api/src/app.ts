@@ -17,6 +17,7 @@ import { missing, originCheck } from './middleware/access.js';
 import { errorHandler } from './middleware/errors.js';
 import { accessRoutes } from './modules/access/routes.js';
 import { attributes } from './modules/attributes/routes.js';
+import { custodies, treasuries } from './modules/cash/routes.js';
 import { catalog } from './modules/catalog/routes.js';
 import { catalogImages } from './modules/catalog-images/routes.js';
 import { catalogTree } from './modules/catalog-tree/routes.js';
@@ -97,6 +98,8 @@ export function createApp({
   app.use('/api/v1/catalog-tree', catalogTree);
   app.use('/api/v1/suppliers', suppliers);
   app.use('/api/v1/units', units);
+  app.use('/api/v1/treasuries', treasuries);
+  app.use('/api/v1/custodies', custodies);
   app.use('/api/v1/requests', requests);
   app.get('/api/health', async (_request, response) => {
     response.set('Cache-Control', 'no-store');

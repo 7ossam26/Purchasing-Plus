@@ -40,6 +40,8 @@ const views = resources.map((k) => `${k}.view` as const);
 const plannedViews = modules
   .filter((item) => item.planned)
   .flatMap((item) => item.anyOf);
+// Money keys follow the job: accounting moves it, the owner sees it, field staff see their own عهدة.
+const cashViews: PermissionKey[] = ['treasuries.view', 'custodies.viewAll'];
 const changes: PermissionKey[] = [
   'requests.pause',
   'requests.editWhilePaused',
@@ -64,12 +66,13 @@ export const seeds: {
       'requests.editWhilePaused',
       'receipt.record',
       'items.resolveExternally',
+      'custodies.view',
     ],
   },
   {
     name: 'مدير الموقع',
     siteScope: 'ASSIGNED',
-    keys: [...read, ...changes, ...reports, 'records.view'],
+    keys: [...read, ...changes, ...reports, 'records.view', 'custodies.view'],
   },
   {
     name: 'مسؤول المشتريات',
@@ -84,6 +87,7 @@ export const seeds: {
       'items.resolveExternally',
       'suppliers.view',
       'records.view',
+      'custodies.view',
     ],
   },
   {
@@ -95,6 +99,12 @@ export const seeds: {
       ...reports,
       'reports.userActivity',
       'records.view',
+      ...cashViews,
+      'treasuries.manage',
+      'treasuries.move',
+      'treasuries.reverse',
+      'custodies.handOver',
+      'custodies.settle',
     ],
   },
   {
@@ -105,6 +115,7 @@ export const seeds: {
       ...changes,
       ...views,
       ...plannedViews,
+      ...cashViews,
       'users.view',
       'roles.view',
       'requests.create',

@@ -69,12 +69,11 @@ describe('planned screens', () => {
   it('mark a hub as planned only while nothing inside it works', () => {
     expect(homeSections.filter(isPlanned).map((node) => node.id)).toEqual([
       'supplierAccounts',
-      'finance',
     ]);
   });
   const planned = modules.filter((item) => item.planned);
   it('each have their own grantable key and say what they will hold', () => {
-    expect(planned).toHaveLength(9);
+    expect(planned).toHaveLength(7);
     const keys = planned.flatMap((item) => item.anyOf);
     expect(new Set(keys).size).toBe(planned.length);
     for (const key of keys)

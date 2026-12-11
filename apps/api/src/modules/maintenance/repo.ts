@@ -17,7 +17,7 @@ export async function resetOperationalData(tx: Tx) {
     TRUNCATE TABLE "Request", "RequestItem", "RfqBatch", "RfqBatchItem",
       "RfqBatchSupplier", "PricingRound", "PricingRoundItem", "SupplyOrder",
       "SupplyOrderItem", "Receipt", "ReceiptLine", "RequestEvent", "Notification",
-      "CatalogItemPrice", "RequestNumberSequence"
+      "CatalogItemPrice", "RequestNumberSequence", "CashMovement"
     CONTINUE IDENTITY RESTRICT
   `);
 }

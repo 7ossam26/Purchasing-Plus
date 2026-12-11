@@ -44,7 +44,7 @@ The structure and the agreed rules are in `docs/spec/10-erp-structure.md`. Settl
 | # | Phase | Status |
 |---|---|---|
 | P20 | Section tree, hubs, planned screens and their permission keys | Built |
-| P21 | Treasuries and عهدات | Planned |
+| P21 | Treasuries and عهدات | Built |
 | P22 | Direct purchases and site costs | Planned |
 | P23 | Supply agreements, purchase invoices and supplier accounts | Planned |
 | P24 | Supply and install, contractor statements | Planned |
